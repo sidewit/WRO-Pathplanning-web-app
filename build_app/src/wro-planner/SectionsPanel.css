@@ -50,7 +50,7 @@
 }
 
 .sections-panel__info b {
-    color: #6366f1;
+    color: #4d9f79;
     font-weight: 700;
 }
 
@@ -163,8 +163,8 @@
 .action-item__segment {
     font-size: 0.65rem;
     padding: 0.15rem 0.35rem;
-    background: rgba(99, 102, 241, 0.08);
-    color: #6366f1;
+    background: rgba(77, 159, 121, 0.08);
+    color: #4d9f79;
     border-radius: 0.25rem;
     font-weight: 600;
     white-space: nowrap;

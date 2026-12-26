@@ -161,7 +161,7 @@ const OptionsPanel = ({
                                         className="option-chip-button"
                                         onClick={() => setPreventCollisions(!preventCollisions)}
                                         style={{
-                                            backgroundColor: preventCollisions ? '#06b6d4' : '#e2e8f0',
+                                            backgroundColor: preventCollisions ? '#4d9f79' : '#e2e8f0',
                                             color: preventCollisions ? '#fff' : '#64748b',
                                             fontWeight: 600
                                         }}
@@ -458,7 +458,7 @@ const OptionsPanel = ({
                                         onClick={() => setAutoPauseAtWaypoints?.((v) => !v)}
                                         aria-pressed={autoPauseAtWaypoints}
                                         style={{
-                                            backgroundColor: autoPauseAtWaypoints ? "#06b6d4" : "#e2e8f0",
+                                            backgroundColor: autoPauseAtWaypoints ? "#4d9f79" : "#e2e8f0",
                                             color: autoPauseAtWaypoints ? "#fff" : "#64748b",
                                             fontWeight: 600,
                                         }}
@@ -481,7 +481,7 @@ const OptionsPanel = ({
                                             backgroundColor: !hasSelectedWaypoint
                                                 ? "#f1f5f9"
                                                 : selectedWaypointPauseOnArrival
-                                                    ? "#06b6d4"
+                                                    ? "#4d9f79"
                                                     : "#e2e8f0",
                                             color: !hasSelectedWaypoint
                                                 ? "#94a3b8"
@@ -527,7 +527,7 @@ const OptionsPanel = ({
                                             className="option-chip-button"
                                             onClick={() => onFontScaleChange?.(value)}
                                             style={{
-                                                backgroundColor: fontScale === value ? '#6366f1' : '#e2e8f0',
+                                                backgroundColor: fontScale === value ? '#4d9f79' : '#e2e8f0',
                                                 color: fontScale === value ? '#fff' : '#64748b',
                                                 fontWeight: 600,
                                                 flex: '1 1 auto',

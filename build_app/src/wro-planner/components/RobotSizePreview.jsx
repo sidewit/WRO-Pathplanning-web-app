@@ -130,7 +130,7 @@ const RobotSizePreview = ({
                     cx={centerX}
                     cy={centerY}
                     r="4"
-                    fill="#6366f1"
+                    fill="#4d9f79"
                     stroke="#ffffff"
                     strokeWidth="1.5"
                 />
@@ -138,7 +138,7 @@ const RobotSizePreview = ({
                     x={centerX + 10}
                     y={centerY + 4}
                     fontSize="9"
-                    fill="#6366f1"
+                    fill="#4d9f79"
                     fontWeight="600"
                 >
                     Centro

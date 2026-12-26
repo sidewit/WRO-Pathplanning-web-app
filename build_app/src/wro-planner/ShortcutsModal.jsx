@@ -7,7 +7,7 @@ const shortcuts = [
             { key: 'Ctrl + Z', description: 'Deshacer último cambio de ruta / pose' },
             { key: 'Ctrl + Y', description: 'Rehacer' },
             { key: 'Ctrl + Shift + Z', description: 'Rehacer (alternativa)' },
-            { key: 'Espacio', description: 'Cambiar dirección (Adelante/Reversa) del punto seleccionado' },
+            { key: 'Espacio', description: 'Cambiar dirección (Adelante/Atrás) del punto seleccionado' },
             { key: 'Delete / Backspace', description: 'Eliminar waypoint o sección seleccionada' },
             { key: 'Esc', description: 'Deseleccionar / Cancelar acción actual' },
             { key: 'Tab', description: 'Alternar modo Dibujar/Editar' },

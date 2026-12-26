@@ -1,17 +1,18 @@
 import React from "react";
-import { IconChevronLeft, IconChevronRight, IconTarget } from "./icons";
+import { IconChevronLeft, IconChevronRight, IconRuler } from "./icons";
+import PlayButtons from "./PlayButtons";
 import PlaybackScrubber from "./PlaybackScrubber";
 
-/** Debajo del tapete: añadir elementos, reproducción y zoom. */
+/** Fila discreta bajo las herramientas: reproducción y regla. */
 const BottomBar = ({
-    onAddObstacle, onAddMission,
+    startMission, startMissionReverse, startSection, startSectionReverse,
+    rulerActive, onToggleRuler,
     isRunning, isPaused, playbackPhase = "idle",
     pauseResume, onStepPrev, onStepNext, onReturnToStart,
     canStepPrev = false, canStepNext = false, canReturnToStart = false,
     scrubberValue = 0, scrubberMax = 0, onScrubberChange, scrubberDisabled = true,
     currentWaypointLabel = null,
-    playbackSpeed, setPlaybackSpeed,
-    zoom, onZoomIn, onZoomOut, onZoomReset
+    playbackSpeed, setPlaybackSpeed
 }) => {
     const transportActive = isRunning || playbackPhase === "finished" || playbackPhase === "paused" || playbackPhase === "scrubbing";
     const pauseEnabled = isRunning || playbackPhase === "paused" || playbackPhase === "scrubbing";
@@ -19,17 +20,8 @@ const BottomBar = ({
 
     return (
         <div className="sl-bottom">
-            <div className="sl-group" role="group" aria-label="Añadir al tapete">
-                <span className="sl-label">Añadir al<br />tapete</span>
-                <button type="button" className="sl-add" onClick={onAddObstacle}>
-                    <span className="sl-add__obstacle" />Obstáculo
-                </button>
-                <button type="button" className="sl-add" onClick={onAddMission}>
-                    <span className="sl-add__mission" />Marca de misión
-                </button>
-            </div>
-
-            <div className="sl-panel" role="group" aria-label="Reproducción">
+            <div className="sl-play" role="group" aria-label="Reproducción">
+                <PlayButtons startMission={startMission} startMissionReverse={startMissionReverse} startSection={startSection} startSectionReverse={startSectionReverse} />
                 <button type="button" className="sl-icon" onClick={onStepPrev} disabled={!canStepPrev} title="Punto anterior" aria-label="Punto anterior">
                     <IconChevronLeft style={{ width: 16, height: 16 }} />
                 </button>
@@ -56,14 +48,10 @@ const BottomBar = ({
                 <span className="sl-value">{playbackSpeed}x</span>
             </div>
 
-            <div className="sl-panel" role="group" aria-label="Zoom">
-                <button type="button" className="sl-icon" onClick={onZoomOut} aria-label="Alejar">−</button>
-                <span className="sl-value">{Math.round(zoom * 100)}%</span>
-                <button type="button" className="sl-icon" onClick={onZoomIn} aria-label="Acercar">+</button>
-                <button type="button" className="sl-icon" onClick={onZoomReset} title="Resetear vista" aria-label="Resetear vista">
-                    <IconTarget style={{ width: 14, height: 14 }} />
-                </button>
-            </div>
+            <span className="sl-divider" />
+            <button type="button" className={`sl-btn sl-btn--quiet${rulerActive ? ' sl-btn--on' : ''}`} onClick={onToggleRuler} aria-pressed={rulerActive}>
+                <IconRuler style={{ width: 16, height: 16 }} />Regla
+            </button>
         </div>
     );
 };

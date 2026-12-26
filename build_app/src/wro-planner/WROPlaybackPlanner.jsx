@@ -22,6 +22,8 @@
 import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import TopBar from "./TopBar";
 import DrawToolbar from "./DrawToolbar";
+import ZoomControls from "./ZoomControls";
+import { showDialog } from "./dialog";
 import BottomBar from "./BottomBar";
 import ManualPanel from "./ManualPanel";
 import SectionsPanel from "./SectionsPanel";
@@ -185,7 +187,7 @@ export default function WROPlaybackPlanner() {
     const [hoverNode, setHoverNode] = useState({ sectionId: null, index: -1 });
     const [draggingStart, setDraggingStart] = useState(false);
     const [showOptions, setShowOptions] = useState(false);
-    const [isSectionsPanelCollapsed, setIsSectionsPanelCollapsed] = useState(false);
+    const [isSectionsPanelCollapsed, setIsSectionsPanelCollapsed] = useState(true);
     const [isWaypointsPanelCollapsed, setIsWaypointsPanelCollapsed] = useState(false);
     const [rulerActive, setRulerActive] = useState(false);
     const [rulerPoints, setRulerPoints] = useState({ start: null, end: null });
@@ -1154,7 +1156,7 @@ export default function WROPlaybackPlanner() {
                 replaceMissionState({ sections: nextSections, initialPose: nextPose });
             } catch (err) {
                 console.error("Error importando misión", err);
-                alert("Archivo inválido");
+                showDialog({ title: 'Archivo inválido' });
             }
         };
         reader.readAsText(file);
@@ -1271,7 +1273,7 @@ export default function WROPlaybackPlanner() {
                 const data = JSON.parse(evt.target.result);
                 // Validation
                 if (!data.obstacles || !Array.isArray(data.obstacles)) {
-                    alert("Archivo inválido: No se encontró la lista de obstáculos.");
+                    showDialog({ title: 'Archivo inválido: No se encontró la lista de obstáculos.' });
                     return;
                 }
 
@@ -1297,7 +1299,7 @@ export default function WROPlaybackPlanner() {
                 setSelectedObstacleId(null);
             } catch (err) {
                 console.error("Error importando obstáculos", err);
-                alert("Error al leer el archivo JSON.");
+                showDialog({ title: 'Error al leer el archivo JSON.' });
             }
         };
         reader.readAsText(file);
@@ -1391,7 +1393,7 @@ export default function WROPlaybackPlanner() {
             try {
                 const data = JSON.parse(evt.target.result);
                 if (!data.missions || !Array.isArray(data.missions)) {
-                    alert("Archivo inválido: No se encontró la lista de misiones.");
+                    showDialog({ title: 'Archivo inválido: No se encontró la lista de misiones.' });
                     return;
                 }
 
@@ -1434,7 +1436,7 @@ export default function WROPlaybackPlanner() {
                 }).filter(m => m !== null); // Remove invalid missions
 
                 if (normalizedMissions.length === 0) {
-                    alert("No se pudieron importar misiones válidas.");
+                    showDialog({ title: 'No se pudieron importar misiones válidas.' });
                     return;
                 }
 
@@ -1444,7 +1446,7 @@ export default function WROPlaybackPlanner() {
                 console.log(`Importadas ${normalizedMissions.length} misiones de ${data.missions.length} en el archivo`);
             } catch (err) {
                 console.error("Error importando misiones", err);
-                alert("Error al leer el archivo JSON.");
+                showDialog({ title: 'Error al leer el archivo JSON.' });
             }
         };
         reader.readAsText(file);
@@ -1456,6 +1458,16 @@ export default function WROPlaybackPlanner() {
         : null;
     const activeReverse = selectedPoint ? Boolean(selectedPoint.reverse) : reverseDrawing;
 
+    /** Volver a la web de Sidewit, avisando si hay una ruta que se perdería. */
+    const handleBackToSidewit = async () => {
+        const hasRoute = sections.some(sec => (sec.actions?.length || 0) > 0 || (sec.points?.length || 0) > 0);
+        if (hasRoute) {
+            const leave = await showDialog({ title: '¿Volver a Sidewit?', message: 'La ruta no se guarda sola. Guárdala en Archivo si la quieres conservar.', confirmLabel: 'Salir', cancelLabel: 'Seguir aquí' });
+            if (!leave) return;
+        }
+        window.location.assign('/sidelab');
+    };
+
     // =========================================================================
     // RENDER
     // =========================================================================
@@ -1463,17 +1475,9 @@ export default function WROPlaybackPlanner() {
     return (
         <div className="sl-app h-screen w-full bg-white flex flex-col overflow-hidden">
             <TopBar
-                startMission={handleStartMission}
-                startMissionReverse={handleStartMissionReverse}
-                startSection={handleStartSection}
-                startSectionReverse={handleStartSectionReverse}
-                canUndo={canUndo}
-                canRedo={canRedo}
-                onUndo={handleUndo}
-                onRedo={handleRedo}
+                onBackToSidewit={handleBackToSidewit}
                 setShowOptions={setShowOptions}
                 onOpenShortcuts={() => setShowShortcuts(true)}
-                manualOpen={showManual}
                 onToggleManual={() => setShowManual(v => !v)}
                 onExportRoute={exportMission}
                 onImportRoute={importMission}
@@ -1486,42 +1490,9 @@ export default function WROPlaybackPlanner() {
             {/* Main Content Area */}
             <div className="sl-body">
 
-                {/* Left Panel - SECTIONS */}
-                <aside className={`sl-side${isSectionsPanelCollapsed ? ' sl-side--collapsed' : ''}`}>
-                    <SectionsPanel
-                        sections={sections}
-                        setSections={setSections}
-                        selectedSectionId={selectedSectionId}
-                        setSelectedSectionId={setSelectedSectionId}
-                        addSection={addSection}
-                        updateSectionActions={updateSectionActions}
-                        computePoseUpToSection={(sectionId) => computePoseUpToSection(sectionsPx, initialPosePx, sectionId, unitToPx)}
-                        pxToUnit={pxToUnit}
-                        isCollapsed={isSectionsPanelCollapsed}
-                        setIsCollapsed={setIsSectionsPanelCollapsed}
-                        expandedSections={expandedSections}
-                        toggleSectionExpansion={toggleSectionExpansion}
-                        toggleSectionVisibility={toggleSectionVisibility}
-                        unit={unit}
-                        beginTransaction={beginTransaction}
-                        commitTransaction={commitTransaction}
-                    />
-                </aside>
-
                 {/* Center Panel - CANVAS */}
                 <main className="sl-main flex-1 relative overflow-hidden flex flex-col min-w-0 min-h-0">
-                    <DrawToolbar
-                        drawMode={drawMode}
-                        setDrawMode={setDrawMode}
-                        reverse={activeReverse}
-                        onToggleReverse={handleToggleReverse}
-                        referenceMode={referenceMode}
-                        onReferenceModeChange={setReferenceMode}
-                        snap45={snap45}
-                        setSnap45={setSnap45}
-                        rulerActive={rulerActive}
-                        onToggleRuler={handleRulerToggle}
-                    />
+                    <div className="sl-mat relative flex-1 min-h-0 flex flex-col">
                     <div
                         ref={containerRef}
                         className="sl-stage relative w-full flex-1 min-h-0 overflow-hidden flex flex-col items-center justify-center"
@@ -1629,10 +1600,54 @@ export default function WROPlaybackPlanner() {
                             onToggleReverse={handleToggleReverse}
                         />
                     </div>
+                        <ZoomControls zoom={zoom} onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} onZoomReset={handleZoomReset} />
                     </div>
-                    <BottomBar
+                {/* Left Panel - SECTIONS */}
+                <aside className={`sl-side${isSectionsPanelCollapsed ? ' sl-side--hidden' : ''}`}>
+                    <SectionsPanel
+                        sections={sections}
+                        setSections={setSections}
+                        selectedSectionId={selectedSectionId}
+                        setSelectedSectionId={setSelectedSectionId}
+                        addSection={addSection}
+                        updateSectionActions={updateSectionActions}
+                        isCollapsed={isSectionsPanelCollapsed}
+                        setIsCollapsed={setIsSectionsPanelCollapsed}
+                        expandedSections={expandedSections}
+                        toggleSectionExpansion={toggleSectionExpansion}
+                        toggleSectionVisibility={toggleSectionVisibility}
+                        unit={unit}
+                        beginTransaction={beginTransaction}
+                        commitTransaction={commitTransaction}
+                    />
+                </aside>
+                    </div>
+                    <DrawToolbar
+                        movementsOpen={!isSectionsPanelCollapsed}
+                        movementsCount={sections.reduce((total, sec) => total + (sec.actions?.length || 0), 0)}
+                        onToggleMovements={() => setIsSectionsPanelCollapsed(v => !v)}
+                        drawMode={drawMode}
+                        setDrawMode={setDrawMode}
+                        reverse={activeReverse}
+                        onToggleReverse={handleToggleReverse}
+                        referenceMode={referenceMode}
+                        onReferenceModeChange={setReferenceMode}
+                        snap45={snap45}
+                        setSnap45={setSnap45}
+                        canUndo={canUndo}
+                        canRedo={canRedo}
+                        onUndo={handleUndo}
+                        onRedo={handleRedo}
                         onAddObstacle={handleAddObstacle}
                         onAddMission={handleAddMission}
+                    />
+                    <BottomBar
+                        startMission={handleStartMission}
+                        startMissionReverse={handleStartMissionReverse}
+                        startSection={handleStartSection}
+                        startSectionReverse={handleStartSectionReverse}
+                        rulerActive={rulerActive}
+                        onToggleRuler={handleRulerToggle}
                         isRunning={isRunning}
                         isPaused={isPaused}
                         playbackPhase={playbackPhase}
@@ -1650,10 +1665,6 @@ export default function WROPlaybackPlanner() {
                         currentWaypointLabel={currentWaypointLabel}
                         playbackSpeed={playbackSpeed}
                         setPlaybackSpeed={setPlaybackSpeed}
-                        zoom={zoom}
-                        onZoomIn={handleZoomIn}
-                        onZoomOut={handleZoomOut}
-                        onZoomReset={handleZoomReset}
                     />
                 </main>
 

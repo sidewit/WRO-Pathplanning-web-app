@@ -2,12 +2,12 @@ import React, { useEffect } from "react";
 
 const MANUAL = [
     ['Ver recorrido', [
-        ['Misión', 'Reproduce la ruta completa. Mantén presionado para elegir adelante o reversa.'],
-        ['Sección', 'Reproduce solo la sección elegida. Mantén presionado para elegir adelante o reversa.'],
+        ['Misión', 'Reproduce la ruta completa. Mantén presionado para elegir adelante o atrás.'],
+        ['Sección', 'Reproduce solo la sección elegida. Mantén presionado para elegir adelante o atrás.'],
     ]],
     ['Herramientas de ruta', [
         ['Dibujar / Editar', 'Dibujar añade puntos nuevos. Editar permite mover y seleccionar los que ya están. Tecla Tab.'],
-        ['Adelante / Reversa', 'Sentido en que avanza el robot. Con un punto seleccionado, cambia solo ese punto.'],
+        ['Adelante / Atrás', 'Sentido en que avanza el robot. Con un punto seleccionado, cambia solo ese punto.'],
         ['Centro / Punta', 'Qué parte del robot sigue la ruta. Tecla R.'],
         ['Snap 45°', 'Ajusta los trazos a ángulos de 45°. Tecla Q.'],
         ['Regla', 'Mide distancias en el tapete.'],
@@ -16,17 +16,21 @@ const MANUAL = [
         ['Obstáculo', 'Zona que el robot debe evitar. Se puede mover y cambiar de tamaño.'],
         ['Marca de misión', 'Figura para señalar un punto de interés. No bloquea al robot.'],
     ]],
-    ['Secciones', [
-        ['+ Nueva', 'Crea un tramo aparte de la ruta. Tecla A.'],
-        ['Lista de acciones', 'Cada giro y avance. Puedes cambiar sus valores, ordenarlos o borrarlos.'],
+    ['Movimientos', [
+        ['Botón Movimientos', 'Abre o cierra la lista de giros y avances.'],
+        ['Valores', 'Toca un número para cambiarlo. Un número negativo invierte el sentido.'],
+        ['+ Nueva y ⋯', '+ Nueva crea un tramo aparte (tecla A). ⋯ cambia color, oculta o elimina la sección.'],
     ]],
     ['Reproducción y vista', [
         ['‹ II › ■', 'Punto anterior, pausa, punto siguiente y volver al inicio.'],
         ['Punto y Velocidad', 'Arrastra Punto para revisar la pose en cada parada. Velocidad cambia la rapidez.'],
         ['Zoom', 'Acerca, aleja o centra el tapete.'],
     ]],
-    ['Arriba a la derecha', [
-        ['Deshacer / Rehacer', 'Revierte o repite el último cambio.'],
+    ['Corregir', [
+        ['Deshacer / Rehacer', 'Flechas junto a Añadir. Revierten o repiten el último cambio.'],
+    ]],
+    ['Arriba', [
+        ['‹ Sidewit', 'Vuelve a la web de Sidewit.'],
         ['Archivo', 'Guarda y carga la ruta, los obstáculos y las marcas.'],
         ['Opciones', 'Tapete, cuadrícula, robot, posición inicial y tamaño de letra.'],
     ]],
