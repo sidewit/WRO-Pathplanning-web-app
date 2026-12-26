@@ -605,7 +605,7 @@ const OptionsPanel = ({
                     </section>
                 </div>
                 <footer className="options-drawer__credits">
-                    <span>WRO Planner · Creado por </span>
+                    <span>Sidelab Path Planner · Creado por </span>
                     <a
                         href="https://github.com/xhuderlanz"
                         target="_blank"
