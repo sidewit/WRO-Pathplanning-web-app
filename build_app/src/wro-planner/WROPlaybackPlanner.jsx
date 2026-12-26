@@ -21,6 +21,9 @@
 
 import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import TopBar from "./TopBar";
+import DrawToolbar from "./DrawToolbar";
+import BottomBar from "./BottomBar";
+import ManualPanel from "./ManualPanel";
 import SectionsPanel from "./SectionsPanel";
 import OptionsPanel from "./OptionsPanel";
 import CanvasBoard from "./CanvasBoard";
@@ -208,6 +211,8 @@ export default function WROPlaybackPlanner() {
 
     // Keyboard shortcuts help modal
     const [showShortcuts, setShowShortcuts] = useState(false);
+    const [showManual, setShowManual] = useState(false);
+    const closeManual = useCallback(() => setShowManual(false), []);
 
     // =========================================================================
     // OBSTACLE STATE
@@ -715,7 +720,7 @@ export default function WROPlaybackPlanner() {
             if (container) {
                 const rect = container.getBoundingClientRect();
                 const aspect = MAT_MM.w / MAT_MM.h;
-                const w = Math.max(200, Math.floor(rect.width));
+                const w = Math.max(200, Math.floor(Math.min(rect.width, rect.height > 0 ? rect.height * aspect : rect.width)));
                 const h = Math.floor(w / aspect);
                 setCanvasBaseSize({ width: w, height: h });
             }
@@ -1446,90 +1451,49 @@ export default function WROPlaybackPlanner() {
         e.target.value = null;
     }, []);
 
+    const selectedPoint = selectedNode
+        ? sections.find(sec => sec.id === selectedNode.sectionId)?.points[selectedNode.index]
+        : null;
+    const activeReverse = selectedPoint ? Boolean(selectedPoint.reverse) : reverseDrawing;
+
     // =========================================================================
     // RENDER
     // =========================================================================
 
     return (
-        <div className="h-screen w-full bg-slate-100 flex flex-col overflow-hidden text-slate-800 font-sans selection:bg-indigo-100">
-            {/* Header Area */}
-            <header className="shrink-0 px-6 pt-4 pb-4 min-w-0 w-full overflow-hidden">
-                <div className="max-w-[1920px] mx-auto w-full min-w-0">
-                    <TopBar
-                        drawMode={drawMode}
-                        setDrawMode={setDrawMode}
-                        snap45={snap45}
-                        setSnap45={setSnap45}
-                        isRunning={isRunning}
-                        isPaused={isPaused}
-                        playbackPhase={playbackPhase}
-                        startMission={handleStartMission}
-                        startMissionReverse={handleStartMissionReverse}
-                        startSection={handleStartSection}
-                        startSectionReverse={handleStartSectionReverse}
-                        pauseResume={pauseResume}
-                        stopPlayback={stopPlayback}
-                        onStepPrev={handleStepPrev}
-                        onStepNext={handleStepNext}
-                        onReturnToStart={handleReturnToStart}
-                        canStepPrev={canStepPrev || (playbackPhase === "idle" && routeData.playbackActions.length > 0)}
-                        canStepNext={canStepNext || (playbackPhase === "idle" && routeData.playbackActions.length > 0)}
-                        canReturnToStart={canReturnToStart}
-                        canUndo={canUndo}
-                        canRedo={canRedo}
-                        onUndo={handleUndo}
-                        onRedo={handleRedo}
-                        setShowOptions={setShowOptions}
-                        rulerActive={rulerActive}
-                        handleRulerToggle={handleRulerToggle}
-                        reverseDrawing={reverseDrawing}
-                        onToggleReverse={handleToggleReverse}
-                        selectedNode={selectedNode}
-                        referenceMode={referenceMode}
-                        onReferenceModeChange={setReferenceMode}
-                        zoom={zoom}
-                        onZoomIn={handleZoomIn}
-                        onZoomOut={handleZoomOut}
-                        onZoomReset={handleZoomReset}
-                        playbackSpeed={playbackSpeed}
-                        setPlaybackSpeed={setPlaybackSpeed}
-                        scrubberValue={currentWaypointIndex}
-                        scrubberMax={Math.max(totalWaypoints, routeData.waypoints?.length || 0)}
-                        onScrubberChange={handleSeekToWaypoint}
-                        scrubberDisabled={(routeData.playbackActions?.length || 0) === 0}
-                        currentWaypointLabel={currentWaypointLabel}
-                        onOpenShortcuts={() => setShowShortcuts(true)}
-                        onAddObstacle={handleAddObstacle}
-                        onExportObstacles={handleExportObstacles}
-                        onImportObstacles={handleImportObstacles}
-                        onAddMission={handleAddMission}
-                        onExportMissions={handleExportMissions}
-                        onImportMissions={handleImportMissions}
-                    />
-                </div>
-            </header>
+        <div className="sl-app h-screen w-full bg-white flex flex-col overflow-hidden">
+            <TopBar
+                startMission={handleStartMission}
+                startMissionReverse={handleStartMissionReverse}
+                startSection={handleStartSection}
+                startSectionReverse={handleStartSectionReverse}
+                canUndo={canUndo}
+                canRedo={canRedo}
+                onUndo={handleUndo}
+                onRedo={handleRedo}
+                setShowOptions={setShowOptions}
+                onOpenShortcuts={() => setShowShortcuts(true)}
+                manualOpen={showManual}
+                onToggleManual={() => setShowManual(v => !v)}
+                onExportRoute={exportMission}
+                onImportRoute={importMission}
+                onExportObstacles={handleExportObstacles}
+                onImportObstacles={handleImportObstacles}
+                onExportMissions={handleExportMissions}
+                onImportMissions={handleImportMissions}
+            />
 
             {/* Main Content Area */}
-            <div className="flex-1 flex overflow-hidden px-6 pb-6 gap-6 max-w-[1920px] mx-auto w-full min-w-0">
+            <div className="sl-body">
 
                 {/* Left Panel - SECTIONS */}
-                <aside style={{ 
-                    width: isSectionsPanelCollapsed ? 48 : 400, 
-                    flexShrink: 0, 
-                    display: 'flex', 
-                    flexDirection: 'column', 
-                    height: '100%', 
-                    overflow: 'hidden',
-                    transition: 'width 0.2s ease'
-                }}>
+                <aside className={`sl-side${isSectionsPanelCollapsed ? ' sl-side--collapsed' : ''}`}>
                     <SectionsPanel
                         sections={sections}
                         setSections={setSections}
                         selectedSectionId={selectedSectionId}
                         setSelectedSectionId={setSelectedSectionId}
                         addSection={addSection}
-                        exportMission={exportMission}
-                        importMission={importMission}
                         updateSectionActions={updateSectionActions}
                         computePoseUpToSection={(sectionId) => computePoseUpToSection(sectionsPx, initialPosePx, sectionId, unitToPx)}
                         pxToUnit={pxToUnit}
@@ -1545,10 +1509,22 @@ export default function WROPlaybackPlanner() {
                 </aside>
 
                 {/* Center Panel - CANVAS */}
-                <main className="canvas-stage flex-1 relative overflow-hidden flex flex-col min-w-0">
+                <main className="sl-main flex-1 relative overflow-hidden flex flex-col min-w-0 min-h-0">
+                    <DrawToolbar
+                        drawMode={drawMode}
+                        setDrawMode={setDrawMode}
+                        reverse={activeReverse}
+                        onToggleReverse={handleToggleReverse}
+                        referenceMode={referenceMode}
+                        onReferenceModeChange={setReferenceMode}
+                        snap45={snap45}
+                        setSnap45={setSnap45}
+                        rulerActive={rulerActive}
+                        onToggleRuler={handleRulerToggle}
+                    />
                     <div
                         ref={containerRef}
-                        className="canvas-stage__frame relative w-full h-full overflow-hidden flex flex-col items-center justify-center"
+                        className="sl-stage relative w-full flex-1 min-h-0 overflow-hidden flex flex-col items-center justify-center"
                     >
                         <div className="absolute inset-0 z-0 flex items-center justify-center">
                             <CanvasBoard
@@ -1653,25 +1629,32 @@ export default function WROPlaybackPlanner() {
                             onToggleReverse={handleToggleReverse}
                         />
                     </div>
-
-                    {/* Floating Legend */}
-                    <div style={{ position: 'absolute', bottom: 16, right: 16, zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8, pointerEvents: 'none' }}>
-                        <div className="option-card" style={{ padding: '0.5rem 0.75rem', display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'auto' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                                <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#6366f1' }}></span>
-                                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#475569' }}>Centro</span>
-                            </div>
-                            <div style={{ width: 1, height: 12, background: 'rgba(148,163,184,0.35)' }}></div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                                <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#f97316' }}></span>
-                                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#475569' }}>Punta</span>
-                            </div>
-                        </div>
-                        <div style={{ background: 'rgba(255,255,255,0.9)', padding: '0.35rem 0.75rem', borderRadius: 999, border: '1px solid rgba(148,163,184,0.3)', fontSize: '0.65rem', color: '#94a3b8' }}>
-                            Tapete: 2362mm × 1143mm
-                        </div>
                     </div>
-                    </div>
+                    <BottomBar
+                        onAddObstacle={handleAddObstacle}
+                        onAddMission={handleAddMission}
+                        isRunning={isRunning}
+                        isPaused={isPaused}
+                        playbackPhase={playbackPhase}
+                        pauseResume={pauseResume}
+                        onStepPrev={handleStepPrev}
+                        onStepNext={handleStepNext}
+                        onReturnToStart={handleReturnToStart}
+                        canStepPrev={canStepPrev || (playbackPhase === "idle" && routeData.playbackActions.length > 0)}
+                        canStepNext={canStepNext || (playbackPhase === "idle" && routeData.playbackActions.length > 0)}
+                        canReturnToStart={canReturnToStart}
+                        scrubberValue={currentWaypointIndex}
+                        scrubberMax={Math.max(totalWaypoints, routeData.waypoints?.length || 0)}
+                        onScrubberChange={handleSeekToWaypoint}
+                        scrubberDisabled={(routeData.playbackActions?.length || 0) === 0}
+                        currentWaypointLabel={currentWaypointLabel}
+                        playbackSpeed={playbackSpeed}
+                        setPlaybackSpeed={setPlaybackSpeed}
+                        zoom={zoom}
+                        onZoomIn={handleZoomIn}
+                        onZoomOut={handleZoomOut}
+                        onZoomReset={handleZoomReset}
+                    />
                 </main>
 
                 {/* Right Panel - WAYPOINTS INSTRUCTIONS (oculto: SHOW_INSTRUCTIONS_PANEL) */}
@@ -1763,6 +1746,8 @@ export default function WROPlaybackPlanner() {
                 }}
                 unit={unit}
             />
+
+            <ManualPanel isOpen={showManual} onClose={closeManual} />
 
             {/* Keyboard Shortcuts Modal */}
             <ShortcutsModal

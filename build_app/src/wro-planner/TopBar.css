@@ -1,266 +1,129 @@
-/* =====================================================
-   TOPBAR RESPONSIVE STYLES
-   Isolated styles for responsive topbar behavior
-   ===================================================== */
-
-/* ----- COMPACT MODE (900-1199px) ----- */
-@media (max-width: 1199px) {
-    .topbar__shell {
-        padding: 0.55rem 0.7rem;
-        gap: 0.5rem;
-    }
-
-    .topbar__row {
-        gap: 0.45rem;
-    }
-
-    .topbar__chip {
-        padding: 0.38rem 0.7rem;
-        font-size: 0.76rem;
-    }
-
-    .topbar__label {
-        font-size: 0.6rem;
-    }
-
-    .topbar__group {
-        gap: 0.22rem;
-    }
-
-    .topbar__divider {
-        height: 2rem;
-    }
-
-    .topbar__action-btn {
-        padding: 0.42rem 0.8rem;
-        font-size: 0.78rem;
-    }
-
-    .topbar__secondary-btn {
-        padding: 0.38rem 0.7rem;
-        font-size: 0.76rem;
-    }
-
-    .topbar__control-btn {
-        width: 2rem;
-        height: 2rem;
-        font-size: 0.85rem;
-    }
-
-    .topbar__zoom-btn {
-        width: 1.75rem;
-        height: 1.75rem;
-        font-size: 0.95rem;
-    }
-
-    .topbar__zoom-value {
-        min-width: 2.4rem;
-        font-size: 0.7rem;
-    }
-
-    .topbar__speed-control {
-        padding: 0.25rem 0.45rem;
-    }
-
-    .topbar__speed-control input[type="range"] {
-        width: 3rem;
-    }
-
-    .topbar__speed-value {
-        font-size: 0.72rem;
-        min-width: 1.6rem;
-    }
-
-    .topbar__options-btn {
-        padding: 0.38rem 0.7rem;
-        font-size: 0.76rem;
-    }
+/* Estilo SideLab: barra superior, herramientas de ruta, barra inferior y manual.
+   Sin sombras. Colores de la ficha de CodeSim Studio. */
+.sl-app {
+    --sl-green: #4d9f79;
+    --sl-ink: #20262d;
+    --sl-muted: #5b646c;
+    --sl-line: #dde1e4;
+    --sl-soft: #e9f5f0;
+    font-family: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--sl-ink);
 }
 
-/* ----- COLLAPSED MODE (<900px) ----- */
-@media (max-width: 899px) {
-    .topbar__shell {
-        padding: 0.45rem 0.55rem;
-        gap: 0.4rem;
-    }
+.sl-app button,
+.sl-app input { font-family: inherit; }
 
-    .topbar__row {
-        gap: 0.35rem;
-    }
-
-    .topbar__row--tools {
-        flex-wrap: wrap;
-    }
-
-    .topbar__card--secondary {
-        display: none;
-    }
-
-    .topbar__chip {
-        padding: 0.32rem 0.55rem;
-        font-size: 0.7rem;
-    }
-
-    .topbar__label {
-        font-size: 0.56rem;
-    }
-
-    .topbar__divider {
-        display: none;
-    }
-
-    .topbar__zoom-btn {
-        width: 1.55rem;
-        height: 1.55rem;
-        font-size: 0.85rem;
-    }
-
-    .topbar__zoom-value {
-        min-width: 2rem;
-        font-size: 0.66rem;
-        padding: 0 0.25rem;
-    }
-
-    .topbar__options-btn {
-        padding: 0.32rem 0.55rem;
-        font-size: 0.7rem;
-    }
-
-    .topbar__row--edit {
-        justify-content: space-between;
-    }
-}
-
-/* ----- HAMBURGER BUTTON ----- */
-.topbar__hamburger {
-    display: none;
-    width: 2.1rem;
-    height: 2.1rem;
-    border: 1px solid rgba(99, 102, 241, 0.35);
-    background: #6366f1;
-    color: #ffffff;
-    border-radius: 0.55rem;
-    font-size: 1rem;
-    font-weight: 700;
-    cursor: pointer;
-    align-items: center;
-    justify-content: center;
-    box-shadow: none;
-    margin-left: auto;
-    transition: background 0.15s ease;
-}
-
-.topbar__hamburger:hover {
-    transform: none;
-    background: #4f46e5;
-    box-shadow: none;
-}
-
-@media (max-width: 899px) {
-    .topbar__hamburger {
-        display: flex;
-    }
-}
-
-/* ----- MOBILE MENU BACKDROP ----- */
-.topbar__mobile-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 9998;
-    background: rgba(0, 0, 0, 0.25);
-}
-
-/* ----- MOBILE MENU PANEL ----- */
-.topbar__mobile-menu {
-    position: fixed;
-    top: 56px;
-    right: 0.5rem;
-    z-index: 9999;
-    background: #ffffff;
-    border-radius: 0.9rem;
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
-    border: 1px solid rgba(148, 163, 184, 0.3);
-    padding: 0.85rem;
-    min-width: 220px;
-    max-width: 90vw;
+.sl-topbar,
+.sl-tools,
+.sl-bottom {
     display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
-    animation: menuSlideIn 0.2s ease;
-}
-
-@keyframes menuSlideIn {
-    from {
-        opacity: 0;
-        transform: translateY(-10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.topbar__mobile-menu .topbar__group {
-    background: #f8fafc;
-    border-radius: 0.7rem;
-    padding: 0.55rem 0.7rem;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-}
-
-.topbar__mobile-menu .topbar__btn-group {
     flex-wrap: wrap;
+    align-items: center;
+    background: #ffffff;
 }
 
-.topbar__mobile-menu .topbar__divider {
-    display: none;
-}
+.sl-topbar { gap: 0.6rem 0.9rem; padding: 0.8rem 1rem; border-bottom: 1px solid var(--sl-line); position: relative; z-index: 30; }
+.sl-tools { gap: 0.5rem 1.1rem; padding: 0.6rem 1rem; border-bottom: 1px solid var(--sl-line); }
+.sl-bottom { gap: 0.5rem; padding: 0.6rem 0.75rem; justify-content: space-between; }
 
-.topbar__mobile-menu .topbar__label {
-    font-size: 0.65rem;
-    margin-bottom: 0.2rem;
-}
+.sl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.sl-spacer { flex: 1; }
+.sl-label { font-size: 0.68rem; font-weight: 700; line-height: 1.15; text-transform: uppercase; color: var(--sl-muted); }
+.sl-logo { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.03em; }
+.sl-logo b { color: var(--sl-green); }
+.sl-product { font-size: 1.25rem; font-weight: 700; margin: 0.25rem 0.5rem 0 -0.35rem; white-space: nowrap; }
+.sl-tools__title { font-size: 0.95rem; font-weight: 700; line-height: 1.1; }
 
-.topbar__mobile-menu .topbar__chip {
-    padding: 0.4rem 0.75rem;
-    font-size: 0.78rem;
-}
-
-.topbar__mobile-menu .topbar__action-btn {
-    padding: 0.5rem 0.9rem;
-    font-size: 0.82rem;
-    flex: 1;
-}
-
-.topbar__mobile-menu .topbar__secondary-btn {
-    padding: 0.4rem 0.75rem;
-    font-size: 0.78rem;
-    flex: 1;
-}
-
-.topbar__mobile-menu .topbar__control-btn {
-    width: 2.1rem;
-    height: 2.1rem;
-}
-
-.topbar__mobile-menu .topbar__speed-control {
-    width: 100%;
-}
-
-.topbar__mobile-menu .topbar__speed-control input[type="range"] {
-    flex: 1;
-    width: auto;
-}
-
-.topbar__chip:disabled,
-.topbar__chip[disabled] {
-    opacity: 0.4;
-    cursor: not-allowed;
-    pointer-events: none;
-}
-
-.topbar__chip--icon {
+.sl-btn,
+.sl-icon,
+.sl-add,
+.sl-switch,
+.sl-seg__item,
+.sl-menu__item {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    justify-content: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--sl-ink);
+    white-space: nowrap;
 }
+
+.sl-app button:disabled { opacity: 0.4; cursor: not-allowed; }
+.sl-app button:focus-visible,
+.sl-app a:focus-visible { outline: 2px solid var(--sl-green); outline-offset: 2px; }
+
+.sl-btn { height: 2.5rem; padding: 0 0.9rem; border: 2px solid var(--sl-ink); border-radius: 0.6rem; background: #ffffff; font-size: 0.95rem; touch-action: manipulation; }
+.sl-btn--primary { background: var(--sl-green); border-color: var(--sl-green); color: #ffffff; }
+.sl-btn--quiet { border: 1px solid var(--sl-line); height: 2.2rem; font-size: 0.88rem; }
+.sl-btn--on { border-color: var(--sl-green); background: var(--sl-soft); }
+.sl-btn--plain { border: none; padding: 0 0.4rem; font-size: 1.3rem; }
+
+.sl-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: #eef1f2; }
+.sl-seg__item { border: 1.5px solid transparent; border-radius: 999px; background: transparent; padding: 0.35rem 0.85rem; font-size: 0.88rem; color: var(--sl-muted); }
+.sl-seg__item--on { background: #ffffff; border-color: var(--sl-green); color: #2f7a5a; }
+
+.sl-switch { border: none; background: transparent; padding: 0.3rem 0; font-size: 0.88rem; }
+.sl-switch__track { position: relative; width: 2.25rem; height: 1.25rem; border-radius: 999px; background: #c9d0d4; }
+.sl-switch__track::after { content: ""; position: absolute; top: 2px; left: 2px; width: calc(1.25rem - 4px); height: calc(1.25rem - 4px); border-radius: 50%; background: #ffffff; transition: transform 0.15s ease; }
+.sl-switch[aria-checked="true"] .sl-switch__track { background: var(--sl-green); }
+.sl-switch[aria-checked="true"] .sl-switch__track::after { transform: translateX(1rem); }
+
+/* Añadir: borde punteado e icono, para que no se confunda con reproducir */
+.sl-add { height: 2.4rem; padding: 0 0.75rem; border: 1.5px dashed #8a949c; border-radius: 0.5rem; background: #ffffff; font-size: 0.88rem; }
+.sl-add__obstacle { width: 0.85rem; height: 0.85rem; border-radius: 2px; background: #e5533d; }
+.sl-add__mission { width: 0.85rem; height: 0.85rem; border-radius: 50%; border: 3px solid #7b5cd6; }
+
+.sl-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; padding: 0.4rem 0.5rem; border: 1px solid var(--sl-line); border-radius: 0.9rem; }
+.sl-icon { width: 2rem; height: 2rem; border: 1px solid var(--sl-line); border-radius: 0.55rem; background: #ffffff; }
+.sl-range { width: 4rem; accent-color: var(--sl-green); }
+.sl-value { min-width: 2.4rem; text-align: center; font-size: 0.85rem; font-weight: 700; }
+.sl-panel .playback-scrubber { flex: 0 1 auto; }
+.sl-panel .playback-scrubber__label { min-width: 3.2rem; }
+.sl-panel .playback-scrubber__range { width: 5rem; min-width: 3rem; accent-color: var(--sl-green); }
+
+.sl-menu { position: relative; }
+.sl-backdrop { position: fixed; inset: 0; z-index: 40; }
+.sl-menu__list { position: absolute; top: calc(100% + 6px); z-index: 50; min-width: 15rem; display: flex; flex-direction: column; padding: 0.4rem; border: 1px solid #c9d0d4; border-radius: 0.75rem; background: #ffffff; }
+.sl-menu__list--left { left: 0; }
+.sl-menu__list--right { right: 0; }
+.sl-menu__title { padding: 0.55rem 0.65rem 0.2rem; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--sl-muted); }
+.sl-menu__item { justify-content: flex-start; border: none; border-radius: 0.5rem; background: transparent; padding: 0.5rem 0.65rem; font-size: 0.9rem; font-weight: 400; text-decoration: none; }
+.sl-menu__item:hover { background: var(--sl-soft); }
+
+.sl-manual { position: fixed; top: 0; right: 0; bottom: 0; z-index: 60; width: min(24rem, 100vw); overflow-y: auto; padding: 1rem 1.25rem 2rem; border-left: 1px solid var(--sl-line); background: #ffffff; }
+.sl-manual__header { display: flex; justify-content: space-between; align-items: center; }
+.sl-manual h2 { font-size: 1.3rem; font-weight: 700; margin: 0; }
+.sl-manual h3 { margin: 1.1rem 0 0.3rem; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--sl-muted); }
+.sl-manual dl { margin: 0; }
+.sl-manual dt { margin-top: 0.5rem; font-weight: 700; font-size: 0.95rem; }
+.sl-manual dd { margin: 0; font-size: 0.9rem; line-height: 1.35; color: var(--sl-muted); }
+
+/* Panel de secciones con el mismo verde */
+.sl-app .sections-panel .option-action-button { background: var(--sl-green); border-radius: 0.6rem; }
+
+.sl-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; }
+.sl-dot--center { background: #6366f1; }
+.sl-dot--tip { background: #f97316; }
+
+.sl-body { display: flex; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
+.sl-side { display: flex; flex-direction: column; flex-shrink: 0; height: 100%; overflow: hidden; border-right: 1px solid var(--sl-line); transition: width 0.2s ease; width: clamp(260px, 24vw, 345px); }
+.sl-side--collapsed { width: 48px; }
+.sl-app .sections-panel { border: none; border-radius: 0; min-width: 0; }
+.sl-app .sections-panel,
+.sl-app .sections-panel * { box-shadow: none !important; }
+
+/* Celular: secciones debajo del tapete y la página se desplaza */
+@media (max-width: 699px) {
+    .sl-app { overflow-y: auto; }
+    .sl-body { flex: none; flex-direction: column-reverse; overflow: visible; }
+    .sl-side,
+    .sl-side--collapsed { width: 100%; height: auto; max-height: 24rem; border-right: none; border-top: 1px solid var(--sl-line); }
+    .sl-main { flex: none; }
+    .sl-stage { flex: none !important; height: 55vw; }
+}
+
+/* Las filas de acciones caben completas en un panel angosto */
+.sl-app .sections-panel .action-item__input { width: 4.5rem; min-width: 0; flex: 0 1 4.5rem; }
+.sl-app .sections-panel .action-item__segment { flex-shrink: 0; }

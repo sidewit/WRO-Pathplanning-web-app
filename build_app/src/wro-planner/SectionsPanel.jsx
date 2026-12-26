@@ -5,7 +5,7 @@ import "./SectionsPanel.css";
 
 const noop = () => {};
 
-const SectionsPanel = ({ sections, setSections, selectedSectionId, setSelectedSectionId, addSection, exportMission, importMission, updateSectionActions, computePoseUpToSection, pxToUnit, isCollapsed, setIsCollapsed, expandedSections, toggleSectionExpansion, toggleSectionVisibility, unit, beginTransaction = noop, commitTransaction = noop }) => {
+const SectionsPanel = ({ sections, setSections, selectedSectionId, setSelectedSectionId, addSection, updateSectionActions, computePoseUpToSection, pxToUnit, isCollapsed, setIsCollapsed, expandedSections, toggleSectionExpansion, toggleSectionVisibility, unit, beginTransaction = noop, commitTransaction = noop }) => {
     const [draggedAction, setDraggedAction] = useState(null);
 
     // Función para calcular el label de tramo de cada acción
@@ -161,8 +161,8 @@ const SectionsPanel = ({ sections, setSections, selectedSectionId, setSelectedSe
                             <span style={{
                                 fontSize: '0.68rem',
                                 fontWeight: 600,
-                                color: '#6366f1',
-                                background: 'rgba(99, 102, 241, 0.1)',
+                                color: '#2f7a5a',
+                                background: '#e9f5f0',
                                 padding: '0.15rem 0.4rem',
                                 borderRadius: '999px'
                             }}>
@@ -342,17 +342,6 @@ const SectionsPanel = ({ sections, setSections, selectedSectionId, setSelectedSe
                         <p style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.25rem' }}>Crea una para empezar</p>
                     </div>
                 )}
-            </div>
-
-            {/* Compact Footer */}
-            <div className="sections-panel__footer">
-                <button onClick={exportMission} className="options-close-btn" style={{ flex: 1, justifyContent: 'center' }}>
-                    Guardar
-                </button>
-                <label className="option-action-button" style={{ flex: 1, textAlign: 'center', cursor: 'pointer' }}>
-                    Cargar
-                    <input type="file" accept="application/json" style={{ display: 'none' }} onChange={importMission} />
-                </label>
             </div>
         </div>
     );
