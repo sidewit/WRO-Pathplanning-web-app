@@ -9,8 +9,8 @@ import "./mobile.css";
 
 /* Disposición para celular. Usa las mismas funciones que la de escritorio. */
 
-const IconButton = ({ label, onClick, disabled, children }) => (
-    <button type="button" className="sl-m-icon" onClick={onClick} disabled={disabled} aria-label={label}>{children}</button>
+const IconButton = ({ label, onClick, disabled, tour, children }) => (
+    <button type="button" data-tour={tour} className="sl-m-icon" onClick={onClick} disabled={disabled} aria-label={label}>{children}</button>
 );
 
 /** Botón de columna (celular acostado): dibujo arriba y nombre debajo. */
@@ -35,12 +35,12 @@ export const MobileHeader = ({ onBack, planName, saveState, onOpenPlans, storage
         <span className="sl-spacer" />
         <IconButton label="Deshacer" onClick={onUndo} disabled={!canUndo}><IconUndo width={18} height={18} /></IconButton>
         <IconButton label="Rehacer" onClick={onRedo} disabled={!canRedo}><IconRedo width={18} height={18} /></IconButton>
-        <IconButton label="Más opciones" onClick={onMore}>⋯</IconButton>
+        <IconButton label="Más opciones" tour="mas" onClick={onMore}>⋯</IconButton>
     </div>
 );
 
 export const MobileTools = ({ landscape, saveWarning, onBack, drawMode, setDrawMode, reverse, onToggleReverse, snap45, setSnap45 }) => (
-    <div className="sl-m-tools">
+    <div className="sl-m-tools" data-tour="trazar">
         {landscape && <button type="button" className="sl-m-exit" onClick={onBack} aria-label="Volver a Sidewit">‹ Salir</button>}
         {landscape && saveWarning && <span className="sl-m-plan--warn sl-m-warn" role="status">⚠ Sin guardar</span>}
         <Segmented
@@ -81,22 +81,22 @@ export const MobileFooter = ({ landscape, transportActive, transport, play, move
         return (
             <>
                 <div className="sl-m-footer">
-                    <PlayButtons {...play} only="mission" />
-                    <Tile label="Pasos" icon="☰" active={movementsOpen} onClick={onToggleMovements} aria-expanded={movementsOpen} />
+                    <div data-tour="reproducir"><PlayButtons {...play} only="mission" /></div>
+                    <Tile data-tour="movimientos" label="Pasos" icon="☰" active={movementsOpen} onClick={onToggleMovements} aria-expanded={movementsOpen} />
                     <Tile label="Deshacer" icon="↶" onClick={onUndo} disabled={!canUndo} />
-                    <Tile label="Añadir" icon="＋" onClick={onAdd} />
-                    <Tile label="Más" icon="⋯" onClick={onMore} />
+                    <Tile data-tour="anadir" label="Añadir" icon="＋" onClick={onAdd} />
+                    <Tile data-tour="mas" label="Más" icon="⋯" onClick={onMore} />
                 </div>
                 {transportActive && <div className="sl-m-float"><Transport {...transport} /></div>}
             </>
         );
     }
     return (
-        <div className="sl-m-footer">
+        <div className="sl-m-footer" data-tour="reproducir">
             {transportActive ? <Transport {...transport} /> : (
                 <>
                     <PlayButtons {...play} />
-                    <button type="button" className="sl-btn sl-btn--quiet" onClick={onAdd}>＋ Añadir</button>
+                    <button type="button" data-tour="anadir" className="sl-btn sl-btn--quiet" onClick={onAdd}>＋ Añadir</button>
                 </>
             )}
         </div>
@@ -115,7 +115,7 @@ export const MobileSheets = ({
     onSendToCodesim, onDownloadForCodesim,
     onExportObstacles, onImportObstacles,
     onExportMissions, onImportMissions,
-    onOpenOptions, onOpenManual, onOpenShortcuts,
+    onOpenOptions, onOpenManual, onOpenShortcuts, onOpenTutorial,
     onOpenPlans
 }) => {
     const routeInput = useRef(null);
@@ -175,6 +175,7 @@ export const MobileSheets = ({
                                 {item('Importar marcas', () => missionInput.current?.click())}
                                 <span className="sl-menu__title">Ajustes y ayuda</span>
                                 {item('⚙ Opciones', onOpenOptions)}
+                                {item('Ver tutorial', onOpenTutorial)}
                                 {item('Manual de uso', onOpenManual)}
                                 {item('Atajos de teclado', onOpenShortcuts)}
                                 <a className="sl-m-item" href="https://github.com/xhuderlanz" target="_blank" rel="noopener noreferrer">GitHub · xhuderlanz</a>

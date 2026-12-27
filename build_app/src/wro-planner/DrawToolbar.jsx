@@ -17,16 +17,18 @@ const DrawToolbar = ({
 
     return (
         <div className="sl-tools">
-            <button type="button" className={`sl-moves${movementsOpen ? ' sl-moves--on' : ''}`} onClick={onToggleMovements} aria-expanded={movementsOpen}>
+            <button type="button" data-tour="movimientos" className={`sl-moves${movementsOpen ? ' sl-moves--on' : ''}`} onClick={onToggleMovements} aria-expanded={movementsOpen}>
                 ☰ Movimientos · {movementsCount}
             </button>
-            <Segmented
-                label="Modo"
-                value={drawMode}
-                onSelect={setDrawMode}
-                options={[{ value: true, label: 'Dibujar', icon: <IconDraw /> }, { value: false, label: 'Editar', icon: <IconEdit /> }]}
-            />
-            <div className="sl-trace" role="group" aria-label="Al trazar">
+            <div data-tour="trazar">
+                <Segmented
+                    label="Modo"
+                    value={drawMode}
+                    onSelect={setDrawMode}
+                    options={[{ value: true, label: 'Dibujar', icon: <IconDraw /> }, { value: false, label: 'Editar', icon: <IconEdit /> }]}
+                />
+            </div>
+            <div className="sl-trace" data-tour="trazar" role="group" aria-label="Al trazar">
                 <button type="button" className="sl-switch" role="switch" aria-checked={snap45} onClick={() => setSnap45(v => !v)} title="Enderezar giros a 45° (Q)">
                     <span className="sl-switch__track" /><IconAngle /><span className="sl-switch__text">Enderezar giros</span>
                 </button>
@@ -53,7 +55,7 @@ const DrawToolbar = ({
                     <IconRedo width={16} height={16} />
                 </button>
             </div>
-            <div className="sl-menu">
+            <div className="sl-menu" data-tour="anadir">
                 <button type="button" className={`sl-btn sl-btn--quiet${addOpen ? ' sl-btn--on' : ''}`} onClick={() => setAddOpen(o => !o)} aria-expanded={addOpen}>
                     ＋ Añadir ▾
                 </button>

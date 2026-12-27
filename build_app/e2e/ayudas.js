@@ -4,8 +4,16 @@ import { readFile } from 'node:fs/promises';
 
 export { expect };
 
+/** El tutorial de inicio solo sale en sus propias pruebas. */
+const sinTutorial = (page) => page.addInitScript(() => localStorage.setItem('sidelab.tutorial.v1', 'visto'));
+
 /** Toda prueba falla si la app lanza un error o escribe uno en la consola. */
 export const test = base.extend({
+    conTutorial: [false, { option: true }],
+    tutorial: [async ({ page, conTutorial }, use) => {
+        if (!conTutorial) await sinTutorial(page);
+        await use();
+    }, { auto: true }],
     errores: [async ({ page }, use) => {
         const errores = [];
         page.on('pageerror', (e) => errores.push(e.message));
@@ -76,7 +84,7 @@ export async function menu(page, nombre) {
     }
     if (nombre === 'Opciones') return boton(page, '⚙ Opciones').click();
     if (nombre === 'Mis planificaciones') return page.getByTitle('Mis planificaciones').click();
-    const ayuda = ['Manual de uso', 'Atajos de teclado'].includes(nombre);
+    const ayuda = ['Ver tutorial', 'Manual de uso', 'Atajos de teclado'].includes(nombre);
     await boton(page, ayuda ? '? Ayuda ▾' : 'Archivo ▾').click();
     await page.locator('.sl-menu__list').getByRole('button', { name: nombre, exact: true }).click();
 }

@@ -4,7 +4,7 @@ import "./TopBar.css";
 import sidelabLogo from '../assets/sidelab.svg';
 
 /** Desplegable simple: se cierra con Esc, al pulsar fuera o al elegir una opción. */
-const Menu = ({ label, ariaLabel, align = "right", children }) => {
+const Menu = ({ label, ariaLabel, align = "right", children, tour }) => {
     const [open, setOpen] = useState(false);
     const close = useCallback(() => setOpen(false), []);
 
@@ -16,7 +16,7 @@ const Menu = ({ label, ariaLabel, align = "right", children }) => {
     }, [open, close]);
 
     return (
-        <div className="sl-menu">
+        <div className="sl-menu" data-tour={tour}>
             <button type="button" className={ariaLabel ? "sl-btn sl-btn--plain" : "sl-btn"} onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label={ariaLabel}>
                 {label}
             </button>
@@ -33,7 +33,7 @@ const Menu = ({ label, ariaLabel, align = "right", children }) => {
 const TopBar = ({
     onBackToSidewit,
     planName, saveState, onOpenPlans, storageUnavailable,
-    setShowOptions, onOpenShortcuts, onToggleManual,
+    setShowOptions, onOpenShortcuts, onToggleManual, onOpenTutorial,
     onExportRoute, onImportRoute,
     onSendToCodesim, onDownloadForCodesim,
     onExportObstacles, onImportObstacles,
@@ -79,7 +79,7 @@ const TopBar = ({
 
             <span className="sl-spacer" />
 
-            <Menu label="Archivo ▾">
+            <Menu label="Archivo ▾" tour="archivo">
                 {onOpenPlans && menuItem(null, "Mis planificaciones", onOpenPlans)}
                 <span className="sl-menu__title">Ruta</span>
                 {menuItem(<IconDownload width={16} height={16} />, "Guardar ruta", onExportRoute)}
@@ -101,6 +101,7 @@ const TopBar = ({
             <button type="button" className="sl-btn sl-btn--quiet" onClick={() => setShowOptions(true)}>⚙ Opciones</button>
             <span className="sl-divider" />
             <Menu label="? Ayuda ▾">
+                {menuItem(null, "Ver tutorial", onOpenTutorial)}
                 {menuItem(null, "Manual de uso", onToggleManual)}
                 {menuItem(null, "Atajos de teclado", onOpenShortcuts)}
                 <a className="sl-menu__item" href="https://github.com/xhuderlanz" target="_blank" rel="noopener noreferrer">

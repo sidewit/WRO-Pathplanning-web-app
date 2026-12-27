@@ -1,7 +1,7 @@
 /* Celular. Los colores salen de las variables --sl-* de TopBar.css. */
 .sl-app.sl-app--mobile { height: 100vh; height: 100dvh; overflow: hidden; }
 .sl-app--mobile .sl-logo { width: 89px; height: 24px; }
-.sl-m-plan { display: inline-flex; flex: 0 1 auto; min-width: 0; align-items: center; gap: 0.25rem; height: 2.75rem; padding: 0 0.15rem; border: 0; background: none; font-size: 0.8rem; font-weight: 600; color: var(--sl-ink); }
+.sl-m-plan { display: inline-flex; flex: 0 1 auto; min-width: 0; align-items: center; gap: 0.25rem; height: 46px; padding: 0 0.15rem; border: 0; background: none; font-size: 0.8rem; font-weight: 600; color: var(--sl-ink); }
 .sl-app--mobile .sl-m-header { gap: 0.25rem; padding-inline: 0.4rem; }
 .sl-app--mobile .sl-m-header .sl-m-icon { width: 2.5rem; }
 .sl-m-plan__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -9,7 +9,7 @@
 .sl-m-plan--warn { color: #c0392b; white-space: nowrap; }
 .sl-app--mobile .sl-seg__item { gap: 0.4rem; }
 
-.sl-m-icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--sl-line); border-radius: 0.65rem; background: #ffffff; font-size: 1.15rem; font-weight: 600; color: var(--sl-ink); }
+.sl-m-icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1px solid var(--sl-line); border-radius: 10px; background: #ffffff; font-size: 1.15rem; font-weight: 600; color: var(--sl-ink); }
 .sl-m-header { display: flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.55rem; border-bottom: 1px solid var(--sl-line); }
 
 /* ---------- Vertical: tapete, herramientas, movimientos y reproducir ---------- */
@@ -24,9 +24,9 @@
 .sl-app--portrait .sl-m-footer { order: 4; display: flex; align-items: center; gap: 0.45rem; padding: 0.5rem 0.55rem calc(0.5rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--sl-line); }
 .sl-app--portrait .sl-m-row { display: flex; align-items: stretch; gap: 0.45rem; }
 .sl-app--portrait .sl-m-row .sl-seg { flex: 1; }
-.sl-app--portrait .sl-m-footer .sl-btn { height: 3rem; }
+.sl-app--portrait .sl-m-footer .sl-btn { height: 46px; }
 .sl-app--portrait .sl-m-footer .sl-btn--play { flex: 1; background: var(--sl-green); border-color: var(--sl-green); color: #ffffff; font-size: 1.05rem; }
-.sl-app .sl-m-snap { gap: 0.3rem; padding: 0 0.6rem; border: 1px solid var(--sl-line); border-radius: 0.75rem; background: #ffffff; font-size: 0.9rem; }
+.sl-app .sl-m-snap { gap: 0.3rem; padding: 0 0.6rem; border: 1px solid var(--sl-line); border-radius: 10px; background: #ffffff; font-size: 0.9rem; }
 .sl-app--portrait .sl-m-mapbar { order: 1; display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.55rem; border-bottom: 1px solid var(--sl-line); }
 .sl-m-mapbar input { flex: 1; min-width: 0; height: 1.75rem; margin: 0; accent-color: var(--sl-green); }
 .sl-m-mapbar .sl-zoom { display: flex; flex-shrink: 0; align-items: center; gap: 0.25rem; }
@@ -88,4 +88,7 @@
 .sl-app--portrait .sl-m-row .sl-seg { min-width: 0; }
 .sl-app.sl-app--portrait .sl-m-row .sl-seg__item { gap: 0.25rem; min-width: 0; padding: 0 0.2rem; font-size: 0.85rem; }
 .sl-app--portrait .sl-m-row .sl-seg__item svg { width: 1.35rem; flex-shrink: 0; }
-.sl-app--mobile .sl-manual { box-sizing: border-box; width: 100vw; }
+
+/* Celular: controles de 46 px como en CodeSim */
+.sl-app.sl-app--portrait .sl-seg__item { height: 46px; }
+.sl-app.sl-app--portrait .sl-m-mapbar .sl-zoom .sl-icon { height: 36px; }

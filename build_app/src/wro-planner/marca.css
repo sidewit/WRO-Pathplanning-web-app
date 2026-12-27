@@ -1,0 +1,41 @@
+/* Formato común con CodeSim Studio: letra base 15 px (16 en celular), chico base−2 y grande base+4;
+   botones de 10 px de redondeo, cajas de 12, diálogos de 16; barrita verde de 38×5 en diálogos. */
+.sl-app { --sl-base: 15px; --sl-control: 36px; --sl-field: #c6cdd5; }
+.sl-app.sl-app--mobile { --sl-base: 16px; --sl-control: 46px; }
+
+.sl-manual { position: fixed; top: 0; right: 0; bottom: 0; z-index: 60; display: flex; flex-direction: column; width: min(340px, 100vw); box-sizing: border-box; border-left: 1px solid var(--sl-line); background: #ffffff; font-size: var(--sl-base); line-height: 1.4; }
+.sl-app--mobile .sl-manual { width: 100vw; }
+.sl-manual__header { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--sl-line); }
+.sl-manual__header h2 { flex: 1; margin: 0; font-size: var(--sl-base); font-weight: 700; }
+.sl-manual__back { border: 0; background: none; padding: 0; min-height: var(--sl-control); font-size: var(--sl-base); font-weight: 600; color: var(--sl-ink); cursor: pointer; }
+.sl-manual__close { min-height: var(--sl-control); padding: 0 12px; border: 2px solid var(--sl-ink); border-radius: 10px; background: #ffffff; font-size: var(--sl-base); font-weight: 600; color: var(--sl-ink); cursor: pointer; }
+.sl-manual__body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 12px 32px; }
+.sl-manual h3 { margin: 0 0 12px; font-size: calc(var(--sl-base) + 4px); font-weight: 700; }
+.sl-manual h4 { margin: 16px 0 4px; font-size: var(--sl-base); font-weight: 700; }
+.sl-manual h5 { margin: 16px 0 4px; font-size: var(--sl-base); font-weight: 700; color: var(--sl-muted); }
+.sl-manual p { margin: 0 0 8px; color: var(--sl-muted); }
+.sl-manual__search { box-sizing: border-box; width: 100%; min-height: var(--sl-control); padding: 0 12px; border: 1px solid var(--sl-field); border-radius: 10px; font-size: var(--sl-base); }
+.sl-manual__entry { display: block; width: 100%; padding: 8px 2px; border: 0; border-bottom: 1px solid var(--sl-line); background: none; text-align: left; font-size: var(--sl-base); color: var(--sl-ink); cursor: pointer; }
+.sl-manual__entry b { display: block; font-weight: 600; }
+.sl-manual__entry span { display: block; font-size: calc(var(--sl-base) - 2px); color: var(--sl-muted); }
+.sl-manual__toc { margin: 0 0 12px; border: 1px solid var(--sl-line); border-radius: 12px; padding: 8px 12px; }
+.sl-manual__toc summary { font-weight: 600; cursor: pointer; }
+.sl-manual__toc button { display: block; width: 100%; min-height: var(--sl-control); border: 0; background: none; text-align: left; font-size: var(--sl-base); color: var(--sl-ink); cursor: pointer; }
+.sl-manual__pager { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.sl-manual__pager button { min-height: var(--sl-control); padding: 0 12px; border: 1px solid var(--sl-line); border-radius: 10px; background: #ffffff; font-size: var(--sl-base); font-weight: 600; color: var(--sl-ink); cursor: pointer; }
+.sl-manual__next { margin-left: auto; }
+
+.sl-tour { position: fixed; inset: 0; z-index: 9000; font-size: var(--sl-base); line-height: 1.4; }
+.sl-tour__veil { position: absolute; inset: 0; background: rgba(32, 38, 45, 0.55); }
+.sl-tour__spot { position: fixed; box-sizing: border-box; border: 3px solid var(--sl-green); border-radius: 12px; box-shadow: 0 0 0 200vmax rgba(32, 38, 45, 0.55); }
+.sl-tour__card { position: fixed; box-sizing: border-box; width: min(340px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow-y: auto; padding: 16px; border-radius: 16px; background: #ffffff; color: var(--sl-ink); }
+.sl-tour__card::before,
+.sl-app .sl-dialog__card::before,
+.sl-app .robot-modal-header::before { content: ""; display: block; width: 38px; height: 5px; margin-bottom: 10px; border-radius: 3px; background: var(--sl-green); }
+.sl-tour__count { font-size: calc(var(--sl-base) - 2px); color: var(--sl-muted); }
+.sl-tour__card h2 { margin: 2px 0 6px; font-size: calc(var(--sl-base) + 4px); font-weight: 700; }
+.sl-tour__card p { margin: 0 0 14px; color: var(--sl-muted); }
+.sl-tour__actions { display: flex; justify-content: flex-end; gap: 8px; }
+.sl-tour__actions button { min-height: var(--sl-control); padding: 0 14px; border: 1px solid var(--sl-line); border-radius: 10px; background: #ffffff; font-size: var(--sl-base); font-weight: 600; color: var(--sl-ink); cursor: pointer; }
+.sl-tour__actions .sl-tour__skip { margin-right: auto; border-color: transparent; }
+.sl-tour__actions .sl-tour__primary { border: 2px solid var(--sl-green); background: var(--sl-green); color: #ffffff; }

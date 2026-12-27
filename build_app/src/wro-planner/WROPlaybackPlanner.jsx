@@ -38,6 +38,8 @@ import CanvasBoard from "./CanvasBoard";
 import WaypointsPanel from "./WaypointsPanel";
 import RobotSizeModal from "./components/RobotSizeModal";
 import ShortcutsModal from "./ShortcutsModal";
+import Tutorial from "./Tutorial";
+import { markTutorialSeen, tutorialSeen } from "./domain/tutorial";
 import { usePlayback } from "./domain/playback";
 import {
     FIELD_PRESETS,
@@ -269,6 +271,9 @@ export default function WROPlaybackPlanner() {
     const closeShortcuts = useCallback(() => setShowShortcuts(false), []);
     const [showManual, setShowManual] = useState(false);
     const closeManual = useCallback(() => setShowManual(false), []);
+    const [showTutorial, setShowTutorial] = useState(() => !tutorialSeen());
+    const openTutorial = useCallback(() => { setShowManual(false); setShowTutorial(true); }, []);
+    const closeTutorial = useCallback(() => { markTutorialSeen(); setShowTutorial(false); }, []);
 
     // =========================================================================
     // OBSTACLE STATE
@@ -1845,6 +1850,7 @@ export default function WROPlaybackPlanner() {
                     setShowOptions={setShowOptions}
                     onOpenShortcuts={() => setShowShortcuts(true)}
                     onToggleManual={() => setShowManual(v => !v)}
+                    onOpenTutorial={openTutorial}
                     onExportRoute={exportMission}
                     onImportRoute={handleImportRoute}
                     onSendToCodesim={sendToCodesim}
@@ -1865,6 +1871,7 @@ export default function WROPlaybackPlanner() {
                     <div
                         ref={containerRef}
                         onPointerDownCapture={handleStagePress}
+                        data-tour="mapa"
                         data-enlarged={layout === 'portrait' && mapEnlarged ? '' : undefined}
                         className="sl-stage relative w-full flex-1 min-h-0 overflow-hidden flex flex-col items-center justify-center"
                     >
@@ -1989,7 +1996,7 @@ export default function WROPlaybackPlanner() {
                         </div>
                     )}
                 {/* Left Panel - SECTIONS */}
-                <aside ref={sideRef} className={`sl-side${movementsCollapsed ? ' sl-side--hidden' : ''}`}>
+                <aside ref={sideRef} data-tour="movimientos" className={`sl-side${movementsCollapsed ? ' sl-side--hidden' : ''}`}>
                     <SectionsPanel
                         sections={sections}
                         setSections={setSections}
@@ -2136,6 +2143,7 @@ export default function WROPlaybackPlanner() {
                         onOpenOptions={() => setShowOptions(true)}
                         onOpenManual={() => setShowManual(true)}
                         onOpenShortcuts={() => setShowShortcuts(true)}
+                        onOpenTutorial={openTutorial}
                     />
                 </>
             )}
@@ -2208,6 +2216,11 @@ export default function WROPlaybackPlanner() {
             />
 
             <ManualPanel isOpen={showManual} onClose={closeManual} />
+
+            {/* Espera a que se cierren las ventanas de inicio */}
+            {showTutorial && !showRobotModal && !showPlans && library.phase !== 'loading' && (
+                <Tutorial layout={layout} onClose={closeTutorial} />
+            )}
 
             {showPlans && (
                 <PlanGallery

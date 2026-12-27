@@ -20,7 +20,7 @@ const BottomBar = ({
 
     return (
         <div className="sl-bottom">
-            <div className="sl-play" role="group" aria-label="Reproducción">
+            <div className="sl-play" data-tour="reproducir" role="group" aria-label="Reproducción">
                 <PlayButtons startMission={startMission} startMissionReverse={startMissionReverse} startSection={startSection} startSectionReverse={startSectionReverse} />
                 <button type="button" className="sl-icon" onClick={onStepPrev} disabled={!canStepPrev} title="Punto anterior" aria-label="Punto anterior">
                     <IconChevronLeft style={{ width: 16, height: 16 }} />
