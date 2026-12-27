@@ -35,6 +35,7 @@ const TopBar = ({
     planName, saveState, onOpenPlans, storageUnavailable,
     setShowOptions, onOpenShortcuts, onToggleManual,
     onExportRoute, onImportRoute,
+    onSendToCodesim, onDownloadForCodesim,
     onExportObstacles, onImportObstacles,
     onExportMissions, onImportMissions
 }) => {
@@ -83,6 +84,9 @@ const TopBar = ({
                 <span className="sl-menu__title">Ruta</span>
                 {menuItem(<IconDownload width={16} height={16} />, "Guardar ruta", onExportRoute)}
                 {menuItem(<IconUpload width={16} height={16} />, "Cargar ruta", () => routeInputRef.current?.click())}
+                <span className="sl-menu__title">CodeSim</span>
+                {menuItem(<IconUpload width={16} height={16} />, "Enviar a CodeSim", onSendToCodesim)}
+                {menuItem(<IconDownload width={16} height={16} />, "Descargar para CodeSim", onDownloadForCodesim)}
                 <span className="sl-menu__title">Obstáculos</span>
                 {menuItem(<IconDownload width={16} height={16} />, "Exportar obstáculos", onExportObstacles)}
                 {menuItem(<IconUpload width={16} height={16} />, "Importar obstáculos", () => obstacleInputRef.current?.click())}

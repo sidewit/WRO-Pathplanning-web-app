@@ -73,7 +73,7 @@ Punto de partida del robot en el tapete.
 ```
 
 - **x, y:** Posición del centro (o eje de ruedas) en **mm** (0–2362 en X, 0–1143 en Y).
-- **theta:** Orientación en **radianes** (0 = eje X positivo; ángulo en sentido antihorario).
+- **theta:** Orientación en **radianes** (0 = eje X positivo; positivo = sentido horario en pantalla, porque Y va hacia abajo).
 
 ### 2.3 `sections`
 
@@ -141,7 +141,7 @@ Secuencia de órdenes para el robot. Las distancias suelen estar en la **unidad 
 
 | Tipo     | Campos relevantes | Descripción |
 |----------|-------------------|-------------|
-| `rotate` | `angle` (number)  | Giro en **grados** (positivo = antihorario). |
+| `rotate` | `angle` (number)  | Giro en **grados** (positivo = derecha, sentido horario en pantalla). |
 | `move`   | `distance` (number), `reference` (string) | Avance en **cm** o **mm** según `unit`; `reference`: `"center"` o `"tip"`. |
 
 ### 2.6 `grid`
@@ -239,7 +239,7 @@ Dimensiones y opciones del robot (en **cm** si `unit === "cm"`, en **mm** si `un
 - `w`, `h`: positivos (dimensiones en mm). La app puede imponer un mínimo (p. ej. 10 mm).
 - `rotation`: cualquier valor en grados (se normaliza internamente).
 
-El obstáculo se dibuja como un **rectángulo centrado** en `(x, y)` con ancho `w` y alto `h`, rotado `rotation` grados en sentido antihorario.
+El obstáculo se dibuja como un **rectángulo centrado** en `(x, y)` con ancho `w` y alto `h`, rotado `rotation` grados en sentido horario.
 
 ### 3.3 Cómo lo usa una aplicación externa
 

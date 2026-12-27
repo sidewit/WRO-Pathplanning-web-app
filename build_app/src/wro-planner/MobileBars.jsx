@@ -111,6 +111,7 @@ export const MobileSheets = ({
     playbackSpeed, setPlaybackSpeed,
     canRedo, onRedo, startSection, startSectionReverse,
     onExportRoute, onImportRoute,
+    onSendToCodesim, onDownloadForCodesim,
     onExportObstacles, onImportObstacles,
     onExportMissions, onImportMissions,
     onOpenOptions, onOpenManual, onOpenShortcuts,
@@ -165,6 +166,8 @@ export const MobileSheets = ({
                                 {onOpenPlans && item('Mis planificaciones', onOpenPlans)}
                                 {item('Guardar ruta', onExportRoute)}
                                 {item('Cargar ruta', () => routeInput.current?.click())}
+                                {item('Enviar a CodeSim', onSendToCodesim)}
+                                {item('Descargar para CodeSim', onDownloadForCodesim)}
                                 {item('Exportar obstáculos', onExportObstacles)}
                                 {item('Importar obstáculos', () => obstacleInput.current?.click())}
                                 {item('Exportar marcas', onExportMissions)}

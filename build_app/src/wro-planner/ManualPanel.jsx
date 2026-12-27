@@ -37,6 +37,7 @@ const MANUAL = [
         ['‹ Sidewit', 'Vuelve a la web de Sidewit.'],
         ['Mis planificaciones', 'Se abre con el nombre de arriba. Cada planificación se guarda sola en este navegador. Usa Respaldar todo para tener una copia.'],
         ['Archivo', 'Guarda y carga la ruta, los obstáculos y las marcas.'],
+        ['Enviar a CodeSim', 'En Archivo. Abre CodeSim con los giros y avances de las secciones visibles. «Descargar para CodeSim» guarda lo mismo en un archivo.'],
         ['Opciones', 'Tapete, cuadrícula, robot, posición inicial y tamaño de letra.'],
     ]],
 ];
