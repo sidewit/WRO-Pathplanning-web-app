@@ -588,6 +588,9 @@ const CanvasBoard = ({
             ctx.globalAlpha = bgOpacity;
             ctx.drawImage(bgImage, 0, 0, w, h);
             ctx.globalAlpha = 1;
+            // Velo blanco solo en pantalla para que la ruta resalte; no cambia bgOpacity.
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.fillRect(0, 0, w, h);
         }
 
         // Grid
