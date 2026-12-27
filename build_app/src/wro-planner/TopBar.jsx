@@ -1,6 +1,7 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import { IconDownload, IconUpload, IconGithub } from "./icons";
 import "./TopBar.css";
+import sidelabLogo from '../assets/sidelab.svg';
 
 /** Desplegable simple: se cierra con Esc, al pulsar fuera o al elegir una opción. */
 const Menu = ({ label, ariaLabel, align = "right", children }) => {
@@ -58,7 +59,7 @@ const TopBar = ({
         <div className="sl-topbar">
             <button type="button" className="sl-btn sl-btn--quiet" onClick={onBackToSidewit}>‹ Sidewit</button>
             <span className="sl-divider" />
-            <span className="sl-logo">Side<b>Lab</b></span>
+            <img className="sl-logo" src={sidelabLogo} alt="SideLab" width="104" height="28" />
             <span className="sl-product">Path Planner</span>
 
             <span className="sl-spacer" />

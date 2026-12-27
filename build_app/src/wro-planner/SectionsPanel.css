@@ -50,7 +50,7 @@
 }
 
 .sections-panel__info b {
-    color: #4d9f79;
+    color: #1fa176;
     font-weight: 700;
 }
 
@@ -164,7 +164,7 @@
     font-size: 0.65rem;
     padding: 0.15rem 0.35rem;
     background: rgba(77, 159, 121, 0.08);
-    color: #4d9f79;
+    color: #1fa176;
     border-radius: 0.25rem;
     font-weight: 600;
     white-space: nowrap;

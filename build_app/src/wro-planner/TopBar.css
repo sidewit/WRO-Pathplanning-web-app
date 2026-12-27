@@ -1,11 +1,11 @@
 /* Estilo SideLab: barra superior, herramientas de ruta, barra inferior y manual.
    Sin sombras. Colores de la ficha de CodeSim Studio. */
 .sl-app {
-    --sl-green: #4d9f79;
-    --sl-ink: #20262d;
-    --sl-muted: #5b646c;
-    --sl-line: #dde1e4;
-    --sl-soft: #e9f5f0;
+    --sl-green: #1fa176;
+    --sl-ink: #1f262e;
+    --sl-muted: #4e5865;
+    --sl-line: #dde2e8;
+    --sl-soft: #e6f6f0;
     font-family: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     color: var(--sl-ink);
 }
@@ -29,9 +29,8 @@
 .sl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .sl-spacer { flex: 1; }
 .sl-label { font-size: 0.68rem; font-weight: 700; line-height: 1.15; text-transform: uppercase; color: var(--sl-muted); }
-.sl-logo { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.03em; }
-.sl-logo b { color: var(--sl-green); }
-.sl-product { font-size: 1.25rem; font-weight: 700; margin: 0.25rem 0.5rem 0 -0.35rem; white-space: nowrap; }
+.sl-logo { display: block; flex: none; width: 104px; height: 28px; }
+.sl-product { font-size: 1.25rem; font-weight: 700; margin: 0.25rem 0.5rem 0 0; white-space: nowrap; }
 
 .sl-btn,
 .sl-icon,
@@ -127,7 +126,7 @@
 
 /* Barra de abajo */
 .sl-divider { width: 1px; height: 1.75rem; background: #c9d0d4; flex-shrink: 0; }
-.sl-moves { height: 3.3rem; padding: 0 1rem; border: 2px solid var(--sl-green); border-radius: 0.85rem; background: var(--sl-soft); color: #2f7a5a; font-weight: 700; font-size: 0.98rem; white-space: nowrap; cursor: pointer; }
+.sl-moves { height: 3.3rem; padding: 0 1rem; border: 2px solid var(--sl-green); border-radius: 0.85rem; background: var(--sl-soft); color: #177a59; font-weight: 700; font-size: 0.98rem; white-space: nowrap; cursor: pointer; }
 .sl-moves--on { background: var(--sl-green); color: #ffffff; }
 .sl-trace { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.3rem 0.5rem; border-radius: 1rem; background: #f4f6f6; }
 .sl-app .sl-trace .sl-switch { height: 2.9rem; padding: 0 0.8rem; border: 2px solid var(--sl-ink); border-radius: 0.75rem; background: #ffffff; font-size: 1rem; }
@@ -139,7 +138,7 @@
 .sl-app .sl-play .playback-scrubber { flex: 1 1 10rem; }
 .sl-app .sl-play .playback-scrubber__range { flex: 1; width: auto; }
 .sl-app .sl-play .sl-range { width: 8rem; }
-.sl-btn--play { color: #2f7a5a; }
+.sl-btn--play { color: #177a59; }
 .sl-btn--small { height: 2rem; padding: 0 0.6rem; font-size: 0.82rem; }
 .sl-btn--danger { background: #c0392b; border-color: #c0392b; color: #ffffff; }
 .sl-btn--dangertext { color: #c0392b; }
