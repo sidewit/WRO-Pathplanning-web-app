@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "package:windows": "npm run build && node scripts/package-windows.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "tester": "playwright test -c e2e/playwright.config.js"
   },
   "dependencies": {
     "@fontsource/outfit": "^6.0.0",
@@ -23,6 +24,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.36.0",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4.1.13",
     "@types/react": "^19.1.13",
     "@types/react-dom": "^19.1.9",
@@ -45,7 +47,7 @@
   "build": {
     "appId": "com.wro.planner",
     "productName": "WRO Planner",
-    "copyright": "Copyright © WRO App",
+    "copyright": "Copyright \u00a9 WRO App",
     "directories": {
       "output": "release"
     },

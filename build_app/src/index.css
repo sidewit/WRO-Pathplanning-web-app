@@ -2,6 +2,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+/* Las pruebas del tester no deben generar estilos en la web publicada. */
+@source not "../e2e";
 
 /* Variables globales */
 :root {
