@@ -178,7 +178,7 @@ const OptionsPanel = ({
                                             <input
                                                 type="number"
                                                 min="0"
-                                                max="50"
+                                                max={isMM ? 500 : 50}
                                                 step={isMM ? 1 : 0.5}
                                                 value={collisionPadding}
                                                 onChange={e => setCollisionPadding(Math.max(0, parseFloat(e.target.value) || 0))}
@@ -328,7 +328,7 @@ const OptionsPanel = ({
                         <div className="option-card">
                             <div className="option-card__grid option-card__grid--two">
                                 <label className="option-field">
-                                    <span className="option-field__label">Ancho (cm)</span>
+                                    <span className="option-field__label">Ancho ({unit})</span>
                                     <input
                                         type="number"
                                         className="option-field__control"
@@ -337,7 +337,7 @@ const OptionsPanel = ({
                                     />
                                 </label>
                                 <label className="option-field">
-                                    <span className="option-field__label">Largo (cm)</span>
+                                    <span className="option-field__label">Largo ({unit})</span>
                                     <input
                                         type="number"
                                         className="option-field__control"

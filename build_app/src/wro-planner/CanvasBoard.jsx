@@ -1,6 +1,6 @@
 import { drawMovePreview } from "./drawMovePreview";
 import React, { useRef, useEffect, useCallback, useState } from "react";
-import { DEG2RAD, RAD2DEG, SNAP_45_BASE_ANGLES } from "./domain/constants";
+import { DEG2RAD, RAD2DEG, SNAP_45_BASE_ANGLES, ZOOM_LIMITS } from "./domain/constants";
 import { normalizeAngle, getReferencePoint, getLastPoseOfSection, projectPointWithReference, computePoseUpToSection } from "./domain/geometry";
 import { checkIntersection, isPointInside, checkPathCollision, checkRotationCollision } from "./domain/collision";
 
@@ -197,6 +197,14 @@ const CanvasBoard = ({
         if (e.key === 'o' || e.key === 'O') {
             e.preventDefault();
             setGhostOpacityOverride(prev => !prev);
+            return;
+        }
+
+        // + / -: Zoom, con los mismos pasos que los botones (Ctrl/Cmd queda para el navegador)
+        if (['+', '=', '-'].includes(e.key) && !e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+            const step = e.key === '-' ? -ZOOM_LIMITS.step : ZOOM_LIMITS.step;
+            setZoom(z => Math.min(ZOOM_LIMITS.max, Math.max(ZOOM_LIMITS.min, z + step)));
             return;
         }
 
@@ -1259,7 +1267,9 @@ const CanvasBoard = ({
             if (selectedMissionId) {
                 const mission = missions.find(m => m.id === selectedMissionId);
                 if (mission) {
-                    const handle = hitTestMissionHandle(mission, p.x, p.y);
+                    // Dentro del círculo siempre se mueve; las esquinas quedan fuera de él.
+                    const inside = Math.hypot(p.x - mission.x, p.y - mission.y) <= mission.size / 2;
+                    const handle = inside ? null : hitTestMissionHandle(mission, p.x, p.y);
                     if (handle) {
                         setMissionMode(`resize_${handle}`);
                         setActiveMissionId(mission.id);

@@ -149,6 +149,17 @@ test('marca de misión: se añade, se mueve, no bloquea y se borra', async ({ pa
     expect((await descargarJson(page, 'Exportar marcas')).datos.missions).toHaveLength(0);
 });
 
+test('marca de misión: se cambia de tamaño desde una esquina', async ({ page }) => {
+    await abrir(page);
+    await cerrarMovimientos(page);
+    await anadir(page, 'Marca de misión');
+    const [m] = (await descargarJson(page, 'Exportar marcas')).datos.missions;
+    await boton(page, 'Editar', { exact: true }).click();
+    const h = m.size / 2;
+    await arrastrar(page, [m.x + h, m.y + h], [m.x + 200, m.y + 200]);
+    expect((await descargarJson(page, 'Exportar marcas')).datos.missions[0].size).toBeGreaterThan(m.size * 3);
+});
+
 test('obstáculos y marcas: importar repone lo exportado', async ({ page }) => {
     await abrir(page);
     await cargar(page, 'Importar obstáculos', jsonArchivo('o.json', { version: '1.0', coordSystem: 'mm', obstacles: [{ id: 'o1', x: 900, y: 600, w: 200, h: 200 }] }));

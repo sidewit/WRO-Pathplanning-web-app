@@ -1,7 +1,7 @@
 /* Reproducir la ruta. */
 import {
     test, expect, abrir, boton, foto, dibujarDosTramos, velocidadMaxima, mantener, abrirMas, menu, opciones,
-    abrirMovimientos, esAcostado, esCelular, aviso,
+    abrirMovimientos, esAcostado, esCelular, aviso, tocar,
 } from './ayudas.js';
 
 const etiqueta = (page) => page.locator('.playback-scrubber__label');
@@ -90,6 +90,21 @@ test('pausa automática en cada punto', async ({ page }) => {
     await velocidadMaxima(page);
     await boton(page, '▶ Misión').click();
     await expect(pausar(page)).toHaveText('▶', { timeout: 20_000 });
+});
+
+test('pausa solo en el punto marcado y luego sigue', async ({ page }) => {
+    await preparar(page);
+    await boton(page, 'Editar', { exact: true }).click();
+    await tocar(page, 1100, 354);
+    await menu(page, 'Opciones');
+    await opciones(page).getByRole('button', { name: 'Pausa OFF' }).click();
+    await opciones(page).getByRole('button', { name: 'Cerrar', exact: true }).click();
+    await velocidadMaxima(page);
+    await boton(page, '▶ Misión').click();
+    await expect(pausar(page)).toHaveText('▶', { timeout: 20_000 });
+    await expect(barra(page)).toHaveValue('1');
+    await pausar(page).click();
+    await expect(barra(page)).toHaveValue('2', { timeout: 20_000 });
 });
 
 test('el contador «Punto» cuenta los puntos dibujados', async ({ page }) => {

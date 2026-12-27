@@ -254,6 +254,8 @@ export default function WROPlaybackPlanner() {
 
     // Keyboard shortcuts help modal
     const [showShortcuts, setShowShortcuts] = useState(false);
+    // Estable a propósito: si cambiara en cada pintado, la ventana perdería el Esc.
+    const closeShortcuts = useCallback(() => setShowShortcuts(false), []);
     const [showManual, setShowManual] = useState(false);
     const closeManual = useCallback(() => setShowManual(false), []);
 
@@ -262,7 +264,10 @@ export default function WROPlaybackPlanner() {
     // =========================================================================
     const [obstacles, setObstacles] = useState([]);
     const [selectedObstacleId, setSelectedObstacleId] = useState(null);
-    const [collisionPadding, setCollisionPadding] = useState(1.5); // Default 5cm padding
+    const [collisionPaddingCm, setCollisionPaddingCm] = useState(1.5);
+    const unitsPerCm = unit === 'mm' ? 10 : 1;
+    const collisionPadding = collisionPaddingCm * unitsPerCm;
+    const setCollisionPadding = useCallback((value) => setCollisionPaddingCm(value / unitsPerCm), [unitsPerCm]);
     const [preventCollisions, setPreventCollisions] = useState(true);
 
     // =========================================================================
@@ -383,9 +388,11 @@ export default function WROPlaybackPlanner() {
     // =========================================================================
     const routeData = useMemo(() => {
         // Flatten sections (in px for current canvas) to waypoints array
+        // Los puntos recién dibujados aún no tienen id; sin él, su giro y su avance
+        // contarían como dos puntos al reproducir. El id provisional no se guarda.
         const waypoints = flattenSectionsToWaypoints(
             sectionsPx.filter(s => s.isVisible)
-        );
+        ).map((wp, i) => (wp.id ? wp : { ...wp, id: `tmp_${i}` }));
 
         // Skip if no waypoints or invalid pixelsPerUnit
         if (waypoints.length === 0 || !pixelsPerUnit || pixelsPerUnit <= 0) {
@@ -2154,7 +2161,7 @@ export default function WROPlaybackPlanner() {
             {/* Keyboard Shortcuts Modal */}
             <ShortcutsModal
                 isOpen={showShortcuts}
-                onClose={() => setShowShortcuts(false)}
+                onClose={closeShortcuts}
             />
         </div>
     );

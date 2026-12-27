@@ -160,58 +160,50 @@ export function usePlayback({
         let actionJustCompleted = false;
         let completedIdx = -1;
 
-        setPlayPose((prev) => {
-            let pose = { ...prev };
-            if (a.type === "rotate") {
-                if (ac.phase !== "rotate") {
-                    ac.phase = "rotate";
-                    ac.remainingAngle = a.angle * DEG2RAD;
-                }
-                const remaining = ac.remainingAngle;
-                if (Math.abs(remaining) < 1e-3) {
-                    ac.phase = "idle";
-                    completedIdx = ac.idx;
-                    ac.idx++;
-                    actionJustCompleted = true;
-                    return pose;
-                }
-                const step = Math.sign(remaining) * Math.min(Math.abs(remaining), rotStep);
-                pose.theta += step;
-                ac.remainingAngle -= step;
-                if (Math.abs(ac.remainingAngle) < 1e-3) {
-                    ac.phase = "idle";
-                    completedIdx = ac.idx;
-                    ac.idx++;
-                    actionJustCompleted = true;
-                }
-            } else {
-                if (ac.phase !== "move") {
-                    ac.phase = "move";
-                    ac.remainingPx = u2p(Math.abs(a.distance));
-                    ac.moveDirection = Math.sign(a.distance) || 1;
-                }
-                const remainingPx = ac.remainingPx ?? 0;
-                if (remainingPx < 1e-3) {
-                    ac.phase = "idle";
-                    completedIdx = ac.idx;
-                    ac.idx++;
-                    actionJustCompleted = true;
-                    return pose;
-                }
-                const step = Math.min(speedPx, remainingPx);
-                const direction = ac.moveDirection ?? 1;
-                pose.x += Math.cos(pose.theta) * step * direction;
-                pose.y += Math.sin(pose.theta) * step * direction;
-                ac.remainingPx = remainingPx - step;
-                if ((ac.remainingPx ?? 0) < 1e-3) {
-                    ac.phase = "idle";
-                    completedIdx = ac.idx;
-                    ac.idx++;
-                    actionJustCompleted = true;
-                }
+        // El cursor avanza aquí, no dentro de setPlayPose: React puede ejecutar el
+        // updater más tarde y entonces no se vería que la acción terminó (ni se pausaría).
+        const complete = () => {
+            ac.phase = "idle";
+            completedIdx = ac.idx;
+            ac.idx++;
+            actionJustCompleted = true;
+        };
+
+        if (a.type === "rotate") {
+            if (ac.phase !== "rotate") {
+                ac.phase = "rotate";
+                ac.remainingAngle = a.angle * DEG2RAD;
             }
-            return pose;
-        });
+            const remaining = ac.remainingAngle;
+            if (Math.abs(remaining) < 1e-3) {
+                complete();
+            } else {
+                const step = Math.sign(remaining) * Math.min(Math.abs(remaining), rotStep);
+                setPlayPose((prev) => ({ ...prev, theta: prev.theta + step }));
+                ac.remainingAngle -= step;
+                if (Math.abs(ac.remainingAngle) < 1e-3) complete();
+            }
+        } else {
+            if (ac.phase !== "move") {
+                ac.phase = "move";
+                ac.remainingPx = u2p(Math.abs(a.distance));
+                ac.moveDirection = Math.sign(a.distance) || 1;
+            }
+            const remainingPx = ac.remainingPx ?? 0;
+            if (remainingPx < 1e-3) {
+                complete();
+            } else {
+                const step = Math.min(speedPx, remainingPx);
+                const delta = step * (ac.moveDirection ?? 1);
+                setPlayPose((prev) => ({
+                    ...prev,
+                    x: prev.x + Math.cos(prev.theta) * delta,
+                    y: prev.y + Math.sin(prev.theta) * delta,
+                }));
+                ac.remainingPx = remainingPx - step;
+                if (ac.remainingPx < 1e-3) complete();
+            }
+        }
 
         if (actionJustCompleted && completedIdx >= 0) {
             setCurrentActionIndex(ac.idx);
