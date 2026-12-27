@@ -24,6 +24,7 @@ import TopBar from "./TopBar";
 import DrawToolbar from "./DrawToolbar";
 import ZoomControls from "./ZoomControls";
 import { showDialog } from "./dialog";
+import { buildCodesimRoute, buildCodesimUrl, CODESIM_URL } from "./domain/codesimExport";
 import BottomBar from "./BottomBar";
 import ManualPanel from "./ManualPanel";
 import SectionsPanel from "./SectionsPanel";
@@ -1103,6 +1104,30 @@ export default function WROPlaybackPlanner() {
         URL.revokeObjectURL(url);
     };
 
+    /** Ruta de solo movimientos para CodeSim; avisa si no hay nada que enviar. */
+    const getCodesimRoute = () => {
+        const route = buildCodesimRoute(sections, initialPose);
+        if (!route) showDialog({ title: 'No hay ruta', message: 'Dibuja al menos un movimiento en una sección visible.' });
+        return route;
+    };
+
+    const sendToCodesim = () => {
+        const route = getCodesimRoute();
+        if (route) window.open(buildCodesimUrl(route, import.meta.env.VITE_CODESIM_URL || CODESIM_URL), '_blank', 'noopener');
+    };
+
+    const downloadForCodesim = () => {
+        const route = getCodesimRoute();
+        if (!route) return;
+        const blob = new Blob([JSON.stringify(route, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `codesim_ruta_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+    };
+
     const importMission = (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -1481,6 +1506,8 @@ export default function WROPlaybackPlanner() {
                 onToggleManual={() => setShowManual(v => !v)}
                 onExportRoute={exportMission}
                 onImportRoute={importMission}
+                onSendToCodesim={sendToCodesim}
+                onDownloadForCodesim={downloadForCodesim}
                 onExportObstacles={handleExportObstacles}
                 onImportObstacles={handleImportObstacles}
                 onExportMissions={handleExportMissions}
