@@ -167,7 +167,10 @@ const SectionsPanel = ({ sections, setSections, selectedSectionId, setSelectedSe
                                             const info = describe(a);
                                             const shown = Math.abs(info.value);
                                             const selected = preview?.sectionId === s.id && preview.index === i;
-                                            const select = (draft = null) => setPreview({ sectionId: s.id, index: i, count: s.actions.length, draft });
+                                            const select = (draft = null) => {
+                                                setSelectedSectionId(s.id);
+                                                setPreview({ sectionId: s.id, index: i, count: s.actions.length, draft });
+                                            };
                                             const replace = (value) => {
                                                 const newActions = [...s.actions];
                                                 newActions[i] = { ...a, [info.key]: value };
@@ -182,6 +185,8 @@ const SectionsPanel = ({ sections, setSections, selectedSectionId, setSelectedSe
                                                 <React.Fragment key={i}>
                                                 <div
                                                     onClick={() => select()}
+                                                    // Con ratón, al presionar: si la mano se mueve, la fila se arrastra y no hay clic.
+                                                    onPointerDown={(e) => { if (e.pointerType === 'mouse' && !selected) select(); }}
                                                     draggable
                                                     onDragStart={(e) => handleActionDragStart(e, s.id, i)}
                                                     onDragEnd={handleActionDragEnd}

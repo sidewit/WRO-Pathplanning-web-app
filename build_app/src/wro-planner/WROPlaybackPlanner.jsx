@@ -1727,6 +1727,11 @@ export default function WROPlaybackPlanner() {
     const isLandscape = layout === 'landscape';
     const [sheet, setSheet] = useState(null);
     const movementsCollapsed = layout === 'portrait' ? false : isSectionsPanelCollapsed;
+    // Elegir un movimiento corta la reproducción (también la ya terminada): si no, taparía la vista previa.
+    const selectPreview = (next) => {
+        if (next && playbackPhase !== 'idle') resetPlayback();
+        setPreview(next);
+    };
     const movePreview = useMemo(
         () => (movementsCollapsed || showPlaybackOverlay
             ? null
@@ -2001,7 +2006,7 @@ export default function WROPlaybackPlanner() {
                         beginTransaction={beginTransaction}
                         commitTransaction={commitTransaction}
                         preview={preview}
-                        setPreview={setPreview}
+                        setPreview={selectPreview}
                     />
                 </aside>
                     </div>
