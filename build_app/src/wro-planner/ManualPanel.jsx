@@ -31,6 +31,7 @@ const MANUAL = [
     ]],
     ['Arriba', [
         ['‹ Sidewit', 'Vuelve a la web de Sidewit.'],
+        ['Mis planificaciones', 'Se abre con el nombre de arriba. Cada planificación se guarda sola en este navegador. Usa Respaldar todo para tener una copia.'],
         ['Archivo', 'Guarda y carga la ruta, los obstáculos y las marcas.'],
         ['Opciones', 'Tapete, cuadrícula, robot, posición inicial y tamaño de letra.'],
     ]],

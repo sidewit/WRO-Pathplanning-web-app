@@ -1,0 +1,43 @@
+/* Galería de planificaciones: ocupa toda la pantalla y tapa el planner. */
+.sl-gallery { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; background: #f6f8f8; outline: none; }
+.sl-gallery__bar { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 1.25rem; border-bottom: 1px solid var(--sl-line); background: #ffffff; }
+.sl-app .sl-gallery__bar .sl-btn,
+.sl-app .sl-gallery__head .sl-btn { border: 1px solid var(--sl-line); }
+.sl-app .sl-gallery__head .sl-btn--primary { border-color: var(--sl-green); }
+.sl-gallery__body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 1.25rem 1.25rem 1rem; }
+.sl-gallery__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
+.sl-gallery__head h2 { margin: 0 auto 0 0; font-size: 1.75rem; font-weight: 700; }
+.sl-gallery__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
+.sl-plan { position: relative; border: 2px solid var(--sl-line); border-radius: 0.9rem; background: #ffffff; }
+.sl-plan--current { border-color: var(--sl-green); background: var(--sl-soft); }
+.sl-plan__open { display: flex; flex-direction: column; width: 100%; padding: 0.6rem; border: none; border-radius: 0.8rem; background: transparent; text-align: left; cursor: pointer; color: var(--sl-ink); }
+.sl-plan__thumb { display: block; width: 100%; aspect-ratio: 2362 / 1143; border-radius: 0.5rem; background: #e4e8ea; }
+.sl-plan__name { margin-top: 0.55rem; padding-right: 2.2rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sl-plan__meta { padding-right: 2.2rem; font-size: 0.8rem; color: var(--sl-muted); }
+.sl-plan__meta b { color: #2f7a5a; }
+.sl-plan__more { position: absolute; right: 0.5rem; bottom: 0.8rem; width: 2.2rem; height: 2.2rem; border: none; border-radius: 0.5rem; background: transparent; font-size: 1.3rem; cursor: pointer; color: var(--sl-muted); }
+.sl-plan__more:hover { background: #e4e8ea; }
+.sl-app .sl-plan__menu { top: calc(100% - 0.6rem); right: 0.5rem; min-width: 11rem; }
+.sl-app .sl-plan__menu .sl-btn--dangertext { color: #c0392b; }
+.sl-gallery__note { margin: auto 0 0; padding-top: 1rem; font-size: 0.82rem; color: var(--sl-muted); }
+
+/* Nombre de la planificación abierta, en la barra superior */
+.sl-app .sl-topbar .sl-planchip { display: inline-flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.sl-planchip__name { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sl-planchip__state { font-size: 0.75rem; color: #2f7a5a; }
+.sl-planchip__state--error { color: #c0392b; }
+@media (max-width: 699px) {
+    .sl-planchip__name { max-width: 8rem; }
+    .sl-planchip__state:not(.sl-planchip__state--error) { display: none; }
+}
+
+.sl-dialog__input { width: 100%; box-sizing: border-box; margin-top: 0.8rem; padding: 0.55rem 0.7rem; border: 1px solid #c9d0d4; border-radius: 0.6rem; font-size: 1rem; }
+
+/* Cubre la pantalla mientras se abre lo guardado */
+.sl-loading { position: fixed; inset: 0; z-index: 9500; display: flex; align-items: center; justify-content: center; background: #ffffff; color: var(--sl-muted); }
+
+/* Celular: que "Volver al mapa" no se corte */
+@media (max-width: 499px) {
+    .sl-gallery__bar .sl-product { display: none; }
+    .sl-gallery__bar .sl-logo { font-size: 1.5rem; }
+}

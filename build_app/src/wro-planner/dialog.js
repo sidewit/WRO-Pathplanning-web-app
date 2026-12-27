@@ -2,7 +2,8 @@
  * Avisos y confirmaciones con el estilo de la marca (en lugar de los del navegador).
  * Mientras está abierto, los atajos de teclado de la app no reciben teclas.
  */
-export const showDialog = ({ title, message = '', confirmLabel = 'Aceptar', cancelLabel = null, danger = false }) =>
+// Con `input` (texto inicial) pide un texto y devuelve lo escrito, o false si se cancela.
+export const showDialog = ({ title, message = '', confirmLabel = 'Aceptar', cancelLabel = null, danger = false, input = null }) =>
     new Promise((resolve) => {
         const previousFocus = document.activeElement;
         const make = (tag, className, text) => {
@@ -18,13 +19,22 @@ export const showDialog = ({ title, message = '', confirmLabel = 'Aceptar', canc
         card.setAttribute('aria-label', title);
         card.append(make('h2', 'sl-dialog__title', title));
         if (message) card.append(make('p', 'sl-dialog__text', message));
+        let field = null;
+        if (input !== null) {
+            field = make('input', 'sl-dialog__input');
+            field.type = 'text';
+            field.maxLength = 80;
+            field.value = input;
+            field.setAttribute('aria-label', title);
+            card.append(field);
+        }
         const actions = make('div', 'sl-dialog__actions');
 
         const close = (result) => {
             window.removeEventListener('keydown', onKey, true);
             backdrop.remove();
             previousFocus?.focus?.();
-            resolve(result);
+            resolve(result && field ? field.value : result);
         };
         const button = (label, className, result) => {
             const el = make('button', className, label);
@@ -36,6 +46,10 @@ export const showDialog = ({ title, message = '', confirmLabel = 'Aceptar', canc
         const onKey = (e) => {
             e.stopImmediatePropagation();
             if (e.key === 'Escape') close(false);
+            if (e.key === 'Enter' && field && e.target === field) {
+                e.preventDefault();
+                close(true);
+            }
             if (e.key === 'Tab' && !card.contains(document.activeElement)) e.preventDefault();
         };
 
@@ -45,5 +59,6 @@ export const showDialog = ({ title, message = '', confirmLabel = 'Aceptar', canc
         backdrop.append(card);
         (document.querySelector('.sl-app') || document.body).append(backdrop);
         window.addEventListener('keydown', onKey, true);
-        (cancel || confirm).focus();
+        (field || cancel || confirm).focus();
+        field?.select();
     });
