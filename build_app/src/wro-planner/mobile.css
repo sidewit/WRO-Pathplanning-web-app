@@ -5,6 +5,7 @@
 .sl-app--mobile .sl-m-header { gap: 0.25rem; padding-inline: 0.4rem; }
 .sl-app--mobile .sl-m-header .sl-m-icon { width: 2.5rem; }
 .sl-m-plan__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sl-m-warn { font-size: 0.65rem; font-weight: 700; text-align: center; }
 .sl-m-plan--warn { color: #c0392b; white-space: nowrap; }
 .sl-app--mobile .sl-seg__item { gap: 0.4rem; }
 

@@ -39,9 +39,10 @@ export const MobileHeader = ({ onBack, planName, saveState, onOpenPlans, storage
     </div>
 );
 
-export const MobileTools = ({ landscape, onBack, drawMode, setDrawMode, reverse, onToggleReverse, snap45, setSnap45 }) => (
+export const MobileTools = ({ landscape, saveWarning, onBack, drawMode, setDrawMode, reverse, onToggleReverse, snap45, setSnap45 }) => (
     <div className="sl-m-tools">
         {landscape && <button type="button" className="sl-m-exit" onClick={onBack} aria-label="Volver a Sidewit">‹ Salir</button>}
+        {landscape && saveWarning && <span className="sl-m-plan--warn sl-m-warn" role="status">⚠ Sin guardar</span>}
         <Segmented
             label="Modo"
             vertical={landscape}

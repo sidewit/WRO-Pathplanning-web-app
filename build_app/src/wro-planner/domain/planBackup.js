@@ -67,7 +67,7 @@ export function readBackupZip(bytes) {
                 const missions = json(`${dir}/marcas.json`)?.missions ?? [];
                 const valid = route?.coordSystem === 'mm'
                     && listOfObjects(route.sections) && route.sections.length > 0
-                    && route.sections.every(s => listOfObjects(s.points) && listOfObjects(s.actions))
+                    && route.sections.every(s => listOfObjects(s.points) && (s.actions === undefined || listOfObjects(s.actions)))
                     && isObject(route.initialPose) && isObject(route.robot) && isObject(route.grid)
                     && listOfObjects(obstacles) && listOfObjects(missions);
                 if (!valid) throw new Error('Carpeta incompleta');
@@ -81,7 +81,8 @@ export function readBackupZip(bytes) {
                         grid: route.grid,
                         robot: route.robot,
                         initialPose: route.initialPose,
-                        sections: normalizeSectionLabels(route.sections),
+                        // `actions` es opcional en el formato de ruta.
+                        sections: normalizeSectionLabels(route.sections).map(s => ({ ...s, actions: s.actions ?? [] })),
                         unit: route.unit === 'mm' ? 'mm' : 'cm',
                         obstacles,
                         missions,

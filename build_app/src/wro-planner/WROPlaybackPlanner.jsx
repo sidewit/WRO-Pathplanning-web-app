@@ -1955,6 +1955,7 @@ export default function WROPlaybackPlanner() {
                 <>
                     <MobileTools
                         landscape={isLandscape}
+                        saveWarning={library.phase === 'unavailable' || library.saveState === 'error'}
                         onBack={handleBackToSidewit}
                         drawMode={drawMode}
                         setDrawMode={setDrawMode}

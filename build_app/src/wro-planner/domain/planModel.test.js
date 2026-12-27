@@ -74,6 +74,17 @@ describe('respaldo ZIP', () => {
         expect(skipped).toBe(2);
     });
 
+    it('restaura una ruta sin `actions`', () => {
+        const files = unzipSync(buildBackupZip([plan], 5));
+        const path = Object.keys(files).find((f) => f.endsWith('/ruta.json'));
+        const route = JSON.parse(strFromU8(files[path]));
+        route.sections.forEach((s) => delete s.actions);
+        files[path] = strToU8(JSON.stringify(route));
+        const { plans, skipped } = readBackupZip(zipSync(files));
+        expect(skipped).toBe(0);
+        expect(plans[0].content.sections[0].actions).toEqual([]);
+    });
+
     it('falla si no es un ZIP', () => {
         expect(() => readBackupZip(strToU8('hola'))).toThrow();
     });
