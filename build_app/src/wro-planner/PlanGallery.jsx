@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { FIELD_PRESETS, MAT_MM } from "./domain/constants";
+import sidelabLogo from '../assets/sidelab.svg';
 import "./PlanGallery.css";
 
 const fieldName = (key) => FIELD_PRESETS.find(p => p.key === key)?.name.replace(/^RoboMission /, '') ?? key;
@@ -93,7 +94,7 @@ const PlanGallery = ({ plans, currentId, lastBackup, onClose, onNew, onImport, o
     return (
         <div className="sl-gallery" role="dialog" aria-modal="true" aria-label="Mis planificaciones" ref={rootRef} tabIndex={-1}>
             <div className="sl-gallery__bar">
-                <span className="sl-logo">Side<b>Lab</b></span>
+                <img className="sl-logo" src={sidelabLogo} alt="SideLab" width="104" height="28" />
                 <span className="sl-product">Path Planner</span>
                 <span className="sl-spacer" />
                 <button type="button" className="sl-btn" onClick={onClose}>✕ Volver al mapa</button>

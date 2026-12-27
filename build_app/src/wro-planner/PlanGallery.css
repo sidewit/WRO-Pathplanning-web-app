@@ -39,5 +39,5 @@
 /* Celular: que "Volver al mapa" no se corte */
 @media (max-width: 499px) {
     .sl-gallery__bar .sl-product { display: none; }
-    .sl-gallery__bar .sl-logo { font-size: 1.5rem; }
+    .sl-gallery__bar .sl-logo { width: 89px; height: 24px; }
 }
