@@ -189,14 +189,3 @@
 @media (max-width: 800px) {
     .sl-app .robot-modal-card { grid-template-columns: minmax(0, 1fr); }
 }
-
-/* Celular: la página se desplaza y el panel queda debajo del tapete */
-@media (max-width: 699px) {
-    .sl-app { overflow-y: auto; }
-    .sl-body { flex: none; overflow: visible; }
-    .sl-mat { flex: none !important; }
-    .sl-side { position: static; width: 100%; max-height: 24rem; border-right: none; border-top: 1px solid var(--sl-line); }
-    .sl-main { flex: none; }
-    .sl-stage { flex: none !important; height: 55vw; }
-    .sl-stage .sl-zoom .sl-value { display: none; }
-}

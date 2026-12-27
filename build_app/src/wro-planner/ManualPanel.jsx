@@ -29,6 +29,10 @@ const MANUAL = [
     ['Corregir', [
         ['Deshacer / Rehacer', 'Flechas junto a Añadir. Revierten o repiten el último cambio.'],
     ]],
+    ['En el celular', [
+        ['⋯ Más', 'Referencia, velocidad, regla, archivo, opciones y ayuda.'],
+        ['Acostado', 'El tapete se ve más grande. Pasos abre los movimientos y Salir vuelve a Sidewit.'],
+    ]],
     ['Arriba', [
         ['‹ Sidewit', 'Vuelve a la web de Sidewit.'],
         ['Mis planificaciones', 'Se abre con el nombre de arriba. Cada planificación se guarda sola en este navegador. Usa Respaldar todo para tener una copia.'],
