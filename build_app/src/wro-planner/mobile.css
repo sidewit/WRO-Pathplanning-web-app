@@ -27,7 +27,14 @@
 .sl-app--portrait .sl-m-footer .sl-btn { height: 3rem; }
 .sl-app--portrait .sl-m-footer .sl-btn--play { flex: 1; background: var(--sl-green); border-color: var(--sl-green); color: #ffffff; font-size: 1.05rem; }
 .sl-app .sl-m-snap { gap: 0.3rem; padding: 0 0.6rem; border: 1px solid var(--sl-line); border-radius: 0.75rem; background: #ffffff; font-size: 0.9rem; }
-.sl-app--portrait .sl-stage .sl-zoom .sl-value { display: none; }
+.sl-app--portrait .sl-m-mapbar { order: 1; display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.55rem; border-bottom: 1px solid var(--sl-line); }
+.sl-m-mapbar input { flex: 1; min-width: 0; height: 1.75rem; margin: 0; accent-color: var(--sl-green); }
+.sl-m-mapbar .sl-zoom { display: flex; flex-shrink: 0; align-items: center; gap: 0.25rem; }
+.sl-app .sl-m-mapbar .sl-zoom .sl-icon { height: 2.25rem; }
+.sl-m-mapbar .sl-zoom .sl-value { display: none; }
+.sl-app .sl-m-mapbar .sl-zoom .sl-zoom__size { width: auto; padding: 0 0.6rem; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+/* Mapa grande: 1.35 veces 48.4vw (MAP_ENLARGE) */
+.sl-app--portrait .sl-stage[data-enlarged] { height: 65.3vw; }
 
 /* ---------- Acostado: columna, tapete y columna ---------- */
 .sl-app.sl-app--landscape { display: grid; grid-template-columns: calc(4.25rem + env(safe-area-inset-left)) minmax(0, 1fr) calc(4.25rem + env(safe-area-inset-right)); grid-template-rows: minmax(0, 1fr); }

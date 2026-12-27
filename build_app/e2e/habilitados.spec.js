@@ -81,7 +81,7 @@ const PANTALLA = {
         '▶ Misión', '▶ Sección', 'Punto anterior', 'Pausar o reanudar', 'Punto siguiente', 'Volver al inicio', 'Regla'],
     'celular-vertical': ['Volver a Sidewit', 'Mis planificaciones', 'Deshacer', 'Rehacer', 'Más opciones', 'Alejar', 'Acercar',
         'Resetear vista', '+ Nueva', 'Plegar sección', 'Opciones de la sección', 'Dibujar', 'Editar', 'Snap 45°', 'Adelante', 'Atrás',
-        '▶ Misión', '▶ Sección', '＋ Añadir'],
+        '▶ Misión', '▶ Sección', '＋ Añadir', 'Mapa grande'],
     'celular-acostado': ['Volver a Sidewit', 'Alejar', 'Acercar', 'Resetear vista', 'Dibujar', 'Editar', 'Snap 45°', 'Adelante', 'Atrás',
         '▶ Misión', 'Pasos', 'Deshacer', 'Añadir', 'Más'],
 };

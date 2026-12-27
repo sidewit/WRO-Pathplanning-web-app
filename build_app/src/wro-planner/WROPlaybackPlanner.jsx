@@ -104,6 +104,8 @@ import { SECTION_COLORS, nextSectionColor } from "./domain/sectionColors";
 
 // Panel de Instrucciones: oculto en UI por ahora (código conservado para reactivar).
 const SHOW_INSTRUCTIONS_PANEL = false;
+// Cuánto crece el tapete con «mapa grande» en celular vertical (ver también mobile.css)
+const MAP_ENLARGE = 1.35;
 
 function downloadFile(data, type, fileName) {
     const url = URL.createObjectURL(new Blob([data], { type }));
@@ -237,6 +239,13 @@ export default function WROPlaybackPlanner() {
     const [zoom, setZoom] = useState(1);
     const [pan, setPan] = useState({ x: 0, y: 0 });
     const [canvasBaseSize, setCanvasBaseSize] = useState({ width: 0, height: 0 });
+    // Solo vista (el tapete se corre con left/right: un transform descolocaría la etiqueta del cursor)
+    // Anchos en pantalla y «mapa grande» del celular vertical
+    const [stageWidth, setStageWidth] = useState(0);
+    const [sideWidth, setSideWidth] = useState(0);
+    const [mapEnlarged, setMapEnlarged] = useState(false);
+    const [mapPan, setMapPan] = useState(0.5); // 0 = borde izquierdo, 1 = derecho
+    const sideRef = useRef(null);
     const [cursorGuide, setCursorGuide] = useState({ x: 0, y: 0, visible: false });
     const [cursorGuideColor, setCursorGuideColor] = useState('#ff0000ff');
     const [cursorGuideLineWidth, setCursorGuideLineWidth] = useState(4);
@@ -789,6 +798,7 @@ export default function WROPlaybackPlanner() {
                 const w = Math.max(200, Math.floor(Math.min(rect.width, rect.height > 0 ? rect.height * aspect : rect.width)));
                 const h = Math.floor(w / aspect);
                 setCanvasBaseSize({ width: w, height: h });
+                setStageWidth(rect.width);
             }
         };
 
@@ -798,7 +808,14 @@ export default function WROPlaybackPlanner() {
         }
         updateSize();
 
-        return () => resizeObserver.disconnect();
+        // El panel de movimientos mide 0 cuando está cerrado.
+        const sideObserver = new ResizeObserver(() => setSideWidth(sideRef.current?.offsetWidth ?? 0));
+        if (sideRef.current) sideObserver.observe(sideRef.current);
+
+        return () => {
+            resizeObserver.disconnect();
+            sideObserver.disconnect();
+        };
     }, []);
 
     // =========================================================================
@@ -1717,8 +1734,33 @@ export default function WROPlaybackPlanner() {
         [movementsCollapsed, showPlaybackOverlay, sectionsPx, initialPosePx, preview, selectedSectionId, unitToPx]
     );
 
-    // El panel va encima del tapete: si taparía la vista previa, el tapete se corre a un lado.
-    const sideRef = useRef(null);
+    // La vista se escala y se corre sin cambiar el tamaño interno del lienzo, así la ruta,
+    // la regla y la reproducción en curso no se mueven.
+    // Computadora: con Movimientos abierto, el tapete entero queda al lado del panel.
+    // Celular vertical: «mapa grande» recorta los lados y la barra los recorre.
+    const view = { scale: 1, x: 0, panMax: 0 };
+    const baseWidth = canvasBaseSize.width;
+    if (layout === 'desktop' && sideWidth && baseWidth && (stageWidth - baseWidth) / 2 < sideWidth) {
+        view.scale = Math.min(1, (stageWidth - sideWidth) / baseWidth);
+        view.x = sideWidth / 2;
+    } else if (layout === 'portrait' && baseWidth) {
+        view.scale = mapEnlarged ? MAP_ENLARGE : 1;
+        view.panMax = Math.max(0, Math.round(baseWidth * view.scale * zoom - stageWidth));
+        view.x = view.panMax * (0.5 - mapPan);
+    }
+    const toggleMapSize = () => {
+        setMapEnlarged(v => !v);
+        setMapPan(mapEnlarged ? 0.5 : 0);
+        handleZoomReset();
+    };
+
+    const zoomControls = (
+        <ZoomControls zoom={zoom} onZoomIn={handleZoomIn} onZoomOut={handleZoomOut}
+            onZoomReset={() => { handleZoomReset(); setMapPan(mapEnlarged ? 0 : 0.5); }}
+            enlarged={mapEnlarged} onToggleSize={layout === 'portrait' ? toggleMapSize : undefined} />
+    );
+
+    // Celular acostado: el panel va encima del tapete y, si taparía la vista previa, el tapete se corre.
     const [pressing, setPressing] = useState(false);
     const handleStagePress = () => {
         setPressing(true);
@@ -1738,7 +1780,7 @@ export default function WROPlaybackPlanner() {
         let next = { x: 0, inset: 0 };
         const canvas = containerRef.current?.querySelector('canvas');
         const side = sideRef.current;
-        if (movePreview && canvas && side && layout !== 'portrait') {
+        if (movePreview && canvas && side && layout === 'landscape') {
             const rect = canvas.getBoundingClientRect();
             const left = rect.left - previewShift.x;
             const reach = unitToPx(robot.length) + 12;
@@ -1818,9 +1860,10 @@ export default function WROPlaybackPlanner() {
                     <div
                         ref={containerRef}
                         onPointerDownCapture={handleStagePress}
+                        data-enlarged={layout === 'portrait' && mapEnlarged ? '' : undefined}
                         className="sl-stage relative w-full flex-1 min-h-0 overflow-hidden flex flex-col items-center justify-center"
                     >
-                        <div className="absolute inset-0 z-0 flex items-center justify-center" style={previewShift.x ? { transform: `translateX(${previewShift.x}px)` } : undefined}>
+                        <div className="absolute inset-0 z-0 flex items-center justify-center" style={{ left: previewShift.x + view.x, right: -(previewShift.x + view.x) }}>
                             <CanvasBoard
                             fieldKey={fieldKey}
                             bgImage={bgImage}
@@ -1859,7 +1902,7 @@ export default function WROPlaybackPlanner() {
                             setReferenceMode={setReferenceMode}
                             reverseDrawing={reverseDrawing}
                             setReverseDrawing={setReverseDrawing}
-                            zoom={zoom}
+                            zoom={zoom * view.scale}
                             canvasBaseSize={canvasBaseSize}
                             setCanvasBaseSize={setCanvasBaseSize}
                             ghost={ghost}
@@ -1925,8 +1968,17 @@ export default function WROPlaybackPlanner() {
                             previewInsetLeft={previewShift.inset}
                         />
                     </div>
-                        <ZoomControls zoom={zoom} onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} onZoomReset={handleZoomReset} />
+                        {layout !== 'portrait' && zoomControls}
                     </div>
+                    {/* En celular vertical van debajo del tapete para no taparlo */}
+                    {layout === 'portrait' && (
+                        <div className="sl-m-mapbar">
+                            {view.panMax > 0
+                                ? <input type="range" min="0" max="1" step="0.01" value={mapPan} onChange={e => setMapPan(Number(e.target.value))} aria-label="Mover el mapa a los lados" />
+                                : <span className="sl-spacer" />}
+                            {zoomControls}
+                        </div>
+                    )}
                 {/* Left Panel - SECTIONS */}
                 <aside ref={sideRef} className={`sl-side${movementsCollapsed ? ' sl-side--hidden' : ''}`}>
                     <SectionsPanel

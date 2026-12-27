@@ -2,7 +2,7 @@
 import {
     test, expect, abrir, boton, tocar, arrastrar, puntos, ruta, deshacer, rehacer, anadir, referencia, menu, opciones,
     descargarJson, cargar, jsonArchivo, abrirMovimientos, cerrarMovimientos, dibujarDosTramos, foto, enPantalla,
-    esCelular, lienzo, abrirMas, aviso,
+    esCelular, esVertical, lienzo, abrirMas, aviso,
 } from './ayudas.js';
 
 const cerca = (valor, esperado, margen = 15) => expect(Math.abs(valor - esperado), `${valor} ≈ ${esperado}`).toBeLessThanOrEqual(margen);
@@ -236,4 +236,17 @@ test('ratón: arrastrar en Dibujar traza puntos seguidos', async ({ page }) => {
     }
     await page.mouse.up();
     expect((await puntos(page)).length).toBeGreaterThan(2);
+});
+
+test('vertical: «Mapa grande» amplía el tapete y «Ver todo» lo devuelve', async ({ page }) => {
+    test.skip(!esVertical(), 'Solo celular vertical');
+    await abrir(page);
+    const antes = await lienzo(page).boundingBox();
+    await boton(page, 'Mapa grande').click();
+    await expect.poll(async () => (await lienzo(page).boundingBox()).width).toBeGreaterThan(antes.width * 1.2);
+    const izquierda = (await lienzo(page).boundingBox()).x;
+    await page.getByRole('slider', { name: 'Mover el mapa a los lados' }).fill('1');
+    await expect.poll(async () => (await lienzo(page).boundingBox()).x).toBeLessThan(izquierda - 50);
+    await boton(page, 'Ver todo').click();
+    await expect.poll(async () => (await lienzo(page).boundingBox()).width).toBeCloseTo(antes.width, 0);
 });

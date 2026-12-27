@@ -196,3 +196,12 @@
 @media (max-width: 800px) {
     .sl-app .robot-modal-card { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Pantallas bajas o angostas: «Guardar y continuar» queda fijo al pie de la ventana */
+@media (max-width: 800px), (max-height: 700px) {
+    .sl-app .robot-modal-card { display: flex; flex-direction: column; align-items: stretch; max-height: 94dvh; padding-bottom: 0; }
+    .sl-app .robot-modal-card > * { flex-shrink: 0; }
+    .sl-app .robot-modal-actions { position: sticky; bottom: 0; z-index: 1; padding: 0.6rem 0; background: #ffffff; }
+    .sl-app .robot-modal-actions .robot-modal-btn { flex: 1; }
+    .sl-app .robot-modal-actions .robot-modal-btn:hover { transform: none; }
+}
