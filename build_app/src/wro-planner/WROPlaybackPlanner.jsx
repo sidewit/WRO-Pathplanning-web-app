@@ -156,7 +156,7 @@ export default function WROPlaybackPlanner() {
     const [showRobotModal, setShowRobotModal] = useState(false);
     const [showPlans, setShowPlans] = useState(false);
     const [customBg, setCustomBg] = useState(null); // imagen de tapete propia (data URL)
-    const [planBg, setPlanBg] = useState(null); // imagen a mostrar al abrir una planificación
+    const [planBg, setPlanBg] = useState(null); // imagen propia a mostrar (al subirla o al abrir una planificación)
     const [robotImgObj, setRobotImgObj] = useState(null);
 
     // =========================================================================
@@ -737,7 +737,7 @@ export default function WROPlaybackPlanner() {
         return () => { cancelled = true; };
     }, [fieldKey]);
 
-    // Imagen propia de la planificación abierta. Va después del efecto de arriba,
+    // Imagen propia (recién subida o de la planificación abierta). Va después del efecto de arriba,
     // que borra el fondo al pasar a "custom".
     useEffect(() => {
         if (!planBg) return undefined;
@@ -1106,7 +1106,7 @@ export default function WROPlaybackPlanner() {
         reader.onload = (evt) => {
             const img = new Image();
             img.onload = () => {
-                setBgImage(img);
+                setPlanBg({ src: evt.target.result });
                 setCustomBg(evt.target.result);
                 setFieldKey('custom');
             };
