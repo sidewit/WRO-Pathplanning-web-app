@@ -1103,11 +1103,13 @@ export default function WROPlaybackPlanner() {
         setRulerPoints({ start: null, end: null });
     };
 
+    // Igual que la etiqueta: «100 %» nunca cuenta como ampliado.
+    const zoomed = Math.round(zoom * 100) > 100;
     const wasZoomedRef = useRef(false);
     useEffect(() => {
-        if (wasZoomedRef.current && zoom <= 1) setPan({ x: 0, y: 0 });
-        wasZoomedRef.current = zoom > 1;
-    }, [zoom]);
+        if (wasZoomedRef.current && !zoomed) setPan({ x: 0, y: 0 });
+        wasZoomedRef.current = zoomed;
+    }, [zoomed]);
 
     const handleZoomIn = () => setZoom(z => Math.min(z + ZOOM_LIMITS.step, ZOOM_LIMITS.max));
     const handleZoomOut = () => setZoom(z => Math.max(z - ZOOM_LIMITS.step, ZOOM_LIMITS.min));
@@ -1987,7 +1989,7 @@ export default function WROPlaybackPlanner() {
                             setZoom={setZoom}
                             pan={pan}
                             setPan={setPan}
-                            canPan={zoom > 1}
+                            canPan={zoomed}
                             // Pass calculated path segments for optional overlay rendering
                             calculatedPathSegments={routeData.pathSegments}
                             // Selected node for editing

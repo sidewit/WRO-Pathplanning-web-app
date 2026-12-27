@@ -1121,6 +1121,11 @@ const CanvasBoard = ({
         cvs.style.transform = `translate(${pan.x}px, ${pan.y}px)`;
     }, [canvasBaseSize, zoom, pan]);
 
+    // Al alejar o cambiar de tamaño, el mapa vuelve a quedar dentro del tope.
+    useEffect(() => {
+        setPan(prev => movePan(prev, 0, 0, canvasBaseSize.width * zoom, canvasBaseSize.height * zoom));
+    }, [zoom, canvasBaseSize, setPan]);
+
     const handleWheel = useCallback((e) => {
         e.preventDefault();
         setZoom(prev => wheelZoom(prev, e));
@@ -1204,6 +1209,7 @@ const CanvasBoard = ({
     };
 
     const startPan = (e) => {
+        if (!e.isPrimary) return;
         e.currentTarget.setPointerCapture?.(e.pointerId);
         isPanningRef.current = true;
         lastPanPointRef.current = { x: e.clientX, y: e.clientY };
@@ -1477,6 +1483,7 @@ const CanvasBoard = ({
 
     const onCanvasMove = (e) => {
         if (isPanningRef.current) {
+            if (!e.isPrimary) return;
             const dx = e.clientX - lastPanPointRef.current.x;
             const dy = e.clientY - lastPanPointRef.current.y;
             showPanning();
