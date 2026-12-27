@@ -37,8 +37,9 @@
 .sl-app--portrait .sl-stage[data-enlarged] { height: 65.3vw; }
 .sl-app .sl-m-snap__text { white-space: normal; max-width: 4.6rem; line-height: 1.1; }
 .sl-app--landscape .sl-m-snap__text { max-width: none; text-align: center; }
-.sl-app--portrait .sl-stage .sl-hint { font-size: 0.72rem; white-space: nowrap; }
+.sl-app--portrait .sl-stage .sl-hint { font-size: 0.72rem; }
 @media (max-width: 380px) { .sl-app--portrait .sl-m-snap svg { display: none; } }
+@media (max-width: 340px) { .sl-app--portrait .sl-m-snap { padding: 0 0.35rem; font-size: 0.78rem; } .sl-app .sl-m-row .sl-seg__item { padding-inline: 0.2rem; font-size: 0.78rem; } .sl-app .sl-m-row .sl-seg__item svg { display: none; } }
 
 /* ---------- Acostado: columna, tapete y columna ---------- */
 .sl-app.sl-app--landscape { display: grid; grid-template-columns: calc(4.25rem + env(safe-area-inset-left)) minmax(0, 1fr) calc(4.25rem + env(safe-area-inset-right)); grid-template-rows: minmax(0, 1fr); }

@@ -28,7 +28,7 @@ const DrawToolbar = ({
             />
             <div className="sl-trace" role="group" aria-label="Al trazar">
                 <button type="button" className="sl-switch" role="switch" aria-checked={snap45} onClick={() => setSnap45(v => !v)} title="Enderezar giros a 45° (Q)">
-                    <span className="sl-switch__track" /><IconAngle />Enderezar giros
+                    <span className="sl-switch__track" /><IconAngle /><span className="sl-switch__text">Enderezar giros</span>
                 </button>
                 <Segmented
                     label="Dirección"

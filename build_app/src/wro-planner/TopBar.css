@@ -207,3 +207,8 @@
     .sl-app .robot-modal-actions .robot-modal-btn { flex: 1; }
     .sl-app .robot-modal-actions .robot-modal-btn:hover { transform: none; }
 }
+
+/* Ventanas medianas: «Enderezar giros» en dos líneas para que la barra no salte antes */
+@media (min-width: 700px) and (max-width: 1139px) {
+    .sl-app .sl-tools .sl-switch__text { max-width: 4.8rem; font-size: 0.8rem; line-height: 1.05; white-space: normal; text-align: left; }
+}
