@@ -56,8 +56,8 @@ test('cuadrícula: celda, opacidad, color y desplazamiento', async ({ page }) =>
     await abrir(page);
     await cambiaElMapa(page, async (p) => {
         await num(p, 'Tamaño de celda').fill('5');
-        await rango(p, 'Opacidad de líneas').fill('1');
-        await campo(p, 'Color de líneas').locator('input[type="color"]').fill('#ff0000');
+        await p.getByLabel('Intensidad de la cuadrícula').fill('1');
+        await p.getByLabel('Color de la cuadrícula').fill('#ff0000');
         await num(p, 'Offset X').fill('7');
         await num(p, 'Offset Y').fill('9');
     });
@@ -109,7 +109,7 @@ test('robot: tamaño, ruedas, color y opacidad', async ({ page }) => {
         await num(p, 'Ancho (cm)').fill('25');
         await num(p, 'Largo (cm)').fill('30');
         await num(p, 'Distancia frontal a ruedas').fill('12');
-        await p.locator('.option-field', { hasText: /^Color$/ }).locator('input').fill('#ff0000');
+        await p.locator('.option-section', { hasText: 'Define las dimensiones' }).locator('.option-field', { hasText: /^Color$/ }).locator('input').fill('#ff0000');
         await rango(p, 'Opacidad del robot').fill('0.5');
     });
     expect((await ruta(page)).robot).toMatchObject({ width: 25, length: 30, wheelOffset: 12, color: '#ff0000', opacity: 0.5 });
@@ -128,10 +128,11 @@ test('imagen del robot y su giro', async ({ page }) => {
 test('guía del cursor y robot fantasma', async ({ page }) => {
     await abrir(page);
     const panel = await abrirOpciones(page);
-    await campo(panel, 'Color de guía del cursor').locator('input').fill('#00ff00');
-    await rango(panel, 'Grosor de línea').fill('2');
+    await panel.getByLabel('Color de las líneas del cursor').fill('#00ff00');
+    await panel.getByLabel('Grosor de las líneas del cursor').fill('2');
+    await panel.getByLabel('Intensidad de las líneas del cursor').fill('0.8');
     await rango(panel, 'Opacidad robot cursor').fill('0.8');
-    await expect(campo(panel, 'Grosor de línea')).toContainText('2px');
+    await expect(campo(panel, 'Grosor')).toContainText('2px');
     await expect(campo(panel, 'Opacidad robot cursor')).toContainText('80%');
 });
 
