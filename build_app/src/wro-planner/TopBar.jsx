@@ -31,6 +31,7 @@ const Menu = ({ label, ariaLabel, align = "right", children }) => {
 
 const TopBar = ({
     onBackToSidewit,
+    planName, saveState, onOpenPlans, storageUnavailable,
     setShowOptions, onOpenShortcuts, onToggleManual,
     onExportRoute, onImportRoute,
     onExportObstacles, onImportObstacles,
@@ -60,10 +61,24 @@ const TopBar = ({
             <span className="sl-divider" />
             <span className="sl-logo">Side<b>Lab</b></span>
             <span className="sl-product">Path Planner</span>
+            {storageUnavailable && (
+                <span className="sl-planchip__state sl-planchip__state--error" role="status" title="Este navegador no permite guardar aquí. Usa Archivo para guardar tu ruta.">
+                    ⚠ Sin guardado automático
+                </span>
+            )}
+            {onOpenPlans && (
+                <button type="button" className="sl-btn sl-btn--quiet sl-planchip" onClick={onOpenPlans} title="Mis planificaciones">
+                    <span className="sl-planchip__name">{planName}</span> ▾
+                    <span className={`sl-planchip__state${saveState === 'error' ? ' sl-planchip__state--error' : ''}`} aria-live="polite">
+                        {saveState === 'error' ? '⚠ Sin guardar' : saveState === 'saving' ? 'Guardando…' : '✓ Guardado'}
+                    </span>
+                </button>
+            )}
 
             <span className="sl-spacer" />
 
             <Menu label="Archivo ▾">
+                {onOpenPlans && menuItem(null, "Mis planificaciones", onOpenPlans)}
                 <span className="sl-menu__title">Ruta</span>
                 {menuItem(<IconDownload width={16} height={16} />, "Guardar ruta", onExportRoute)}
                 {menuItem(<IconUpload width={16} height={16} />, "Cargar ruta", () => routeInputRef.current?.click())}

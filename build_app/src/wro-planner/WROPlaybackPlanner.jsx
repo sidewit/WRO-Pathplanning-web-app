@@ -83,9 +83,39 @@ import {
     saveAppPreferences
 } from "./domain/appPreferencesStorage";
 import { useMissionHistory } from "./hooks/useMissionHistory";
+import { usePlanLibrary } from "./hooks/usePlanLibrary";
+import PlanGallery from "./PlanGallery";
+import {
+    buildMissionData,
+    buildObstaclesData,
+    buildMissionsData,
+    toJson,
+    hasRoute,
+    safeFileName,
+    isMissionFile,
+    hasValidSections
+} from "./domain/planModel";
 
 // Panel de Instrucciones: oculto en UI por ahora (código conservado para reactivar).
 const SHOW_INSTRUCTIONS_PANEL = false;
+
+function downloadFile(data, type, fileName) {
+    const url = URL.createObjectURL(new Blob([data], { type }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+const emptySections = () => [{
+    id: uid('sec'),
+    name: 'Sección 1',
+    points: [],
+    actions: [],
+    color: DEFAULT_ROBOT.color,
+    isVisible: true
+}];
 
 function isEditableKeyboardTarget(target) {
     if (!target || !(target instanceof Element)) return false;
@@ -120,7 +150,10 @@ export default function WROPlaybackPlanner() {
         return { ...DEFAULT_ROBOT };
     });
 
-    const [showRobotModal, setShowRobotModal] = useState(true);
+    const [showRobotModal, setShowRobotModal] = useState(false);
+    const [showPlans, setShowPlans] = useState(false);
+    const [customBg, setCustomBg] = useState(null); // imagen de tapete propia (data URL)
+    const [planBg, setPlanBg] = useState(null); // imagen a mostrar al abrir una planificación
     const [robotImgObj, setRobotImgObj] = useState(null);
 
     // =========================================================================
@@ -690,14 +723,27 @@ export default function WROPlaybackPlanner() {
     // Load field background
     useEffect(() => {
         const preset = FIELD_PRESETS.find(p => p.key === fieldKey);
+        let cancelled = false;
         if (preset && preset.bg) {
             const img = new Image();
             img.src = preset.bg;
-            img.onload = () => setBgImage(img);
+            img.onload = () => { if (!cancelled) setBgImage(img); };
         } else {
             setBgImage(null);
         }
+        return () => { cancelled = true; };
     }, [fieldKey]);
+
+    // Imagen propia de la planificación abierta. Va después del efecto de arriba,
+    // que borra el fondo al pasar a "custom".
+    useEffect(() => {
+        if (!planBg) return undefined;
+        let cancelled = false;
+        const img = new Image();
+        img.onload = () => { if (!cancelled) setBgImage(img); };
+        img.src = planBg.src;
+        return () => { cancelled = true; };
+    }, [planBg]);
 
     // Load robot image
     useEffect(() => {
@@ -1058,6 +1104,7 @@ export default function WROPlaybackPlanner() {
             const img = new Image();
             img.onload = () => {
                 setBgImage(img);
+                setCustomBg(evt.target.result);
                 setFieldKey('custom');
             };
             img.src = evt.target.result;
@@ -1080,27 +1127,8 @@ export default function WROPlaybackPlanner() {
     // =========================================================================
 
     const exportMission = () => {
-        // Normalize sections before export (v1.0.4)
-        const normalizedSections = normalizeSectionLabels(sections);
-        
-        const data = {
-            version: 2,
-            timestamp: Date.now(),
-            coordSystem: 'mm',
-            fieldKey,
-            grid,
-            robot,
-            initialPose,
-            sections: normalizedSections,
-            unit
-        };
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `wro_mission_${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
+        const data = buildMissionData({ fieldKey, grid, robot, initialPose, sections, unit });
+        downloadFile(toJson(data), 'application/json', `wro_mission_${new Date().toISOString().slice(0, 10)}.json`);
     };
 
     const importMission = (e) => {
@@ -1245,18 +1273,7 @@ export default function WROPlaybackPlanner() {
     }, [setSelectedNode]);
 
     const handleExportObstacles = useCallback(() => {
-        const data = {
-            version: "1.0",
-            coordSystem: 'mm',
-            obstacles
-        };
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `obstaculos_campo.json`;
-        a.click();
-        URL.revokeObjectURL(url);
+        downloadFile(toJson(buildObstaclesData(obstacles)), 'application/json', `obstaculos_campo.json`);
     }, [obstacles]);
 
     const handleImportObstacles = useCallback((e) => {
@@ -1368,20 +1385,7 @@ export default function WROPlaybackPlanner() {
     }, [setSelectedNode]);
 
     const handleExportMissions = useCallback(() => {
-        const data = {
-            version: "1.0",
-            type: "wro-missions",
-            timestamp: Date.now(),
-            coordSystem: 'mm',
-            missions
-        };
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `misiones_campo.json`;
-        a.click();
-        URL.revokeObjectURL(url);
+        downloadFile(toJson(buildMissionsData(missions)), 'application/json', `misiones_campo.json`);
     }, [missions]);
 
     const handleImportMissions = useCallback((e) => {
@@ -1458,11 +1462,191 @@ export default function WROPlaybackPlanner() {
         : null;
     const activeReverse = selectedPoint ? Boolean(selectedPoint.reverse) : reverseDrawing;
 
+    // =========================================================================
+    // PLANIFICACIONES GUARDADAS
+    // =========================================================================
+    const planContent = useMemo(
+        () => ({ fieldKey, grid, robot, initialPose, sections, unit, obstacles, missions, bgOpacity, bgImage: customBg }),
+        [fieldKey, grid, robot, initialPose, sections, unit, obstacles, missions, bgOpacity, customBg]
+    );
+
+    /** Reemplaza lo que hay en pantalla por el contenido de una planificación. */
+    const applyPlanContent = (next) => {
+        resetPlayback();
+        const nextSections = next.sections?.length ? next.sections : emptySections();
+        setFieldKey(next.fieldKey);
+        setGrid(next.grid);
+        setRobot(next.robot);
+        setUnit(next.unit);
+        setBgOpacity(next.bgOpacity);
+        setObstacles(next.obstacles);
+        setMissions(next.missions);
+        setCustomBg(next.bgImage);
+        if (next.fieldKey === 'custom') setBgImage(null);
+        setPlanBg(next.fieldKey === 'custom' && next.bgImage ? { src: next.bgImage } : null);
+        replaceMissionState({ sections: nextSections, initialPose: next.initialPose });
+        setSelectedSectionId(nextSections[0].id);
+        setExpandedSections([nextSections[0].id]);
+        setSelectedNode(null);
+        setSelectedObstacleId(null);
+        setSelectedMissionId(null);
+        setReverseDrawing(false);
+        setIsSettingOrigin(false);
+        setRulerActive(false);
+        setRulerPoints({ start: null, end: null });
+        setZoom(1);
+        setPan({ x: 0, y: 0 });
+    };
+
+    const library = usePlanLibrary({ content: planContent, applyContent: applyPlanContent });
+    const libraryReady = library.phase === 'ready';
+
+    // El selector de robot se muestra al estrenar una planificación, no al reabrirla.
+    useEffect(() => {
+        if (library.phase === 'unavailable' || (library.phase === 'ready' && library.isFirstPlan)) {
+            setShowRobotModal(true);
+        }
+    }, [library.phase, library.isFirstPlan]);
+
+    /** Mismo tapete, robot, unidad y salida que ahora, sin ruta ni objetos. */
+    const blankContent = () => ({ ...planContent, sections: emptySections(), obstacles: [], missions: [] });
+
+    const warn = (title, message) => showDialog({ title, message });
+
+    const report = (result) => {
+        if (result === 'locked') return warn('Abierta en otra pestaña', 'Ciérrala allí para poder usarla aquí.');
+        if (result === 'unsaved') return warn('No se pudo guardar', 'La planificación actual sigue abierta. Expórtala desde Archivo para no perderla.');
+        return null;
+    };
+
+    /** Evita que un fallo del almacenamiento pase sin avisar. */
+    const safely = (action) => async (...args) => {
+        try {
+            await action(...args);
+        } catch (err) {
+            console.error('Error en las planificaciones', err);
+            warn('No se pudo completar', 'El navegador no permitió guardar. Puede que no quede espacio.');
+        }
+    };
+
+    const openPlans = () => {
+        stopPlayback();
+        library.flush();
+        library.refresh().catch(() => {});
+        setShowPlans(true);
+    };
+
+    const openPlan = safely(async (id) => {
+        const result = await library.open(id);
+        if (result === 'ok') setShowPlans(false);
+        else await report(result);
+    });
+
+    const newPlan = safely(async () => {
+        const result = await library.create(blankContent());
+        if (result !== 'ok') return report(result);
+        setShowPlans(false);
+        setShowRobotModal(true);
+        return null;
+    });
+
+    const renamePlan = safely(async (plan) => {
+        const name = await showDialog({ title: 'Renombrar planificación', input: plan.name, confirmLabel: 'Guardar', cancelLabel: 'Cancelar' });
+        if (name && name.trim()) await report(await library.rename(plan.id, name));
+    });
+
+    const duplicatePlan = safely((id) => library.duplicate(id));
+
+    const exportPlan = safely(async (id) => {
+        const plan = await library.get(id);
+        downloadFile(toJson(buildMissionData(plan.content)), 'application/json', `${safeFileName(plan.name)}.json`);
+    });
+
+    const deletePlan = safely(async (plan) => {
+        const ok = await showDialog({ title: `¿Borrar «${plan.name}»?`, message: 'No se puede deshacer.', confirmLabel: 'Borrar', cancelLabel: 'Cancelar', danger: true });
+        if (ok) await report(await library.remove(plan.id, blankContent));
+    });
+
+    const backupPlans = safely(async () => {
+        const bytes = await library.exportBackup();
+        downloadFile(bytes, 'application/zip', `sidelab-planificaciones-${new Date().toISOString().slice(0, 10)}.zip`);
+    });
+
+    // Última versión de importMission, para llamarla después de cambiar de planificación.
+    const importMissionRef = useRef(importMission);
+    importMissionRef.current = importMission;
+
+    /**
+     * Carga un archivo de ruta sin pisar la planificación guardada: si ya tiene ruta,
+     * crea otra (partiendo de `base`) y el archivo se aplica sobre ella como siempre.
+     */
+    const importRouteFile = safely(async (file, base) => {
+        let data = null;
+        try {
+            data = JSON.parse(await file.text());
+        } catch {
+            // importMission muestra el aviso de archivo inválido
+        }
+        if (data && isMissionFile(data) && !hasValidSections(data)) {
+            // Se rechaza antes de crear nada ni tocar la planificación abierta.
+            await warn('Archivo inválido');
+            return;
+        }
+        if (data && isMissionFile(data) && (base || hasRoute(planContent))) {
+            const name = file.name.replace(/\.json$/i, '');
+            const result = await library.create(base ?? { ...planContent, sections: emptySections() }, name);
+            if (result !== 'ok') {
+                await report(result);
+                return;
+            }
+            await new Promise(resolve => setTimeout(resolve, 50));
+        }
+        setShowPlans(false);
+        importMissionRef.current({ target: { files: [file] } });
+    });
+
+    const handleImportRoute = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (libraryReady) importRouteFile(file);
+        else importMission(e);
+    };
+
+    const importIntoLibrary = safely(async (file) => {
+        if (/\.zip$/i.test(file.name)) {
+            let result;
+            try {
+                result = await library.importBackup(new Uint8Array(await file.arrayBuffer()));
+            } catch (err) {
+                console.error('Respaldo no válido', err);
+                await warn('No se pudo leer el respaldo', 'El archivo no es un ZIP válido o no queda espacio.');
+                return;
+            }
+            const { added, skipped } = result;
+            await warn(
+                added ? `Planificaciones añadidas: ${added}` : 'No había planificaciones en ese ZIP',
+                skipped ? `No se pudieron leer: ${skipped}.` : ''
+            );
+            return;
+        }
+        let data = null;
+        try {
+            data = JSON.parse(await file.text());
+        } catch {
+            // se avisa abajo
+        }
+        if (!isMissionFile(data)) {
+            await warn('Ese archivo no es una ruta', 'Los obstáculos y las marcas se importan desde Archivo.');
+            return;
+        }
+        await importRouteFile(file, blankContent());
+    });
+
     /** Volver a la web de Sidewit, avisando si hay una ruta que se perdería. */
     const handleBackToSidewit = async () => {
-        const hasRoute = sections.some(sec => (sec.actions?.length || 0) > 0 || (sec.points?.length || 0) > 0);
-        if (hasRoute) {
-            const leave = await showDialog({ title: '¿Volver a Sidewit?', message: 'La ruta no se guarda sola. Guárdala en Archivo si la quieres conservar.', confirmLabel: 'Salir', cancelLabel: 'Seguir aquí' });
+        const saved = libraryReady && await library.flush();
+        if (!saved && hasRoute(planContent)) {
+            const leave = await showDialog({ title: '¿Volver a Sidewit?', message: 'La ruta no está guardada. Guárdala en Archivo si la quieres conservar.', confirmLabel: 'Salir', cancelLabel: 'Seguir aquí' });
             if (!leave) return;
         }
         window.location.assign('/sidelab');
@@ -1476,11 +1660,15 @@ export default function WROPlaybackPlanner() {
         <div className="sl-app h-screen w-full bg-white flex flex-col overflow-hidden">
             <TopBar
                 onBackToSidewit={handleBackToSidewit}
+                planName={library.currentName}
+                saveState={library.saveState}
+                onOpenPlans={libraryReady ? openPlans : null}
+                storageUnavailable={library.phase === 'unavailable'}
                 setShowOptions={setShowOptions}
                 onOpenShortcuts={() => setShowShortcuts(true)}
                 onToggleManual={() => setShowManual(v => !v)}
                 onExportRoute={exportMission}
-                onImportRoute={importMission}
+                onImportRoute={handleImportRoute}
                 onExportObstacles={handleExportObstacles}
                 onImportObstacles={handleImportObstacles}
                 onExportMissions={handleExportMissions}
@@ -1759,6 +1947,24 @@ export default function WROPlaybackPlanner() {
             />
 
             <ManualPanel isOpen={showManual} onClose={closeManual} />
+
+            {showPlans && (
+                <PlanGallery
+                    plans={library.plans}
+                    currentId={library.currentId}
+                    lastBackup={library.lastBackup}
+                    onClose={() => setShowPlans(false)}
+                    onNew={newPlan}
+                    onImport={importIntoLibrary}
+                    onBackup={backupPlans}
+                    onOpen={openPlan}
+                    onRename={renamePlan}
+                    onDuplicate={duplicatePlan}
+                    onExport={exportPlan}
+                    onDelete={deletePlan}
+                />
+            )}
+            {library.phase === 'loading' && <div className="sl-loading">Abriendo…</div>}
 
             {/* Keyboard Shortcuts Modal */}
             <ShortcutsModal
