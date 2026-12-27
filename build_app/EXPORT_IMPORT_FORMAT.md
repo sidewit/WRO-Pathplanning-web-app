@@ -30,7 +30,7 @@ Si el archivo **no** tiene `coordSystem` o tiene otro valor, se considera format
 
 ## 2. Exportación / importación de misión (ruta completa)
 
-**Archivo típico:** `wro_mission_YYYY-MM-DD.json`
+**Archivo típico:** `sidelab_ruta_YYYY-MM-DD.json`
 
 ### 2.1 Estructura global
 

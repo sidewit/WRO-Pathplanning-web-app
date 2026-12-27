@@ -81,7 +81,7 @@ import {
 import {
     normalizeSectionLabels,
     formatLabelWithAlias,
-    formatWaypointScrubberLabel
+    formatPlaybackLabel
 } from "./domain/waypointLabels";
 import {
     loadAppPreferences,
@@ -100,6 +100,7 @@ import {
     isMissionFile,
     hasValidSections
 } from "./domain/planModel";
+import { SECTION_COLORS, nextSectionColor } from "./domain/sectionColors";
 
 // Panel de Instrucciones: oculto en UI por ahora (código conservado para reactivar).
 const SHOW_INSTRUCTIONS_PANEL = false;
@@ -118,7 +119,7 @@ const emptySections = () => [{
     name: 'Sección 1',
     points: [],
     actions: [],
-    color: DEFAULT_ROBOT.color,
+    color: SECTION_COLORS[0],
     isVisible: true
 }];
 
@@ -174,7 +175,7 @@ export default function WROPlaybackPlanner() {
                 name: 'Sección 1',
                 points: [],
                 actions: [],
-                color: DEFAULT_ROBOT.color,
+                color: SECTION_COLORS[0],
                 isVisible: true
             }],
             initialPose: {
@@ -467,6 +468,7 @@ export default function WROPlaybackPlanner() {
         stepNext,
         stepPrev,
         currentWaypointIndex,
+        currentTimelineEntry,
         totalWaypoints,
         canStepPrev,
         canStepNext,
@@ -488,10 +490,10 @@ export default function WROPlaybackPlanner() {
         playbackPhase === "finished" ||
         playbackPhase === "scrubbing";
 
-    // Scrubber label: Inicio / S1-A / S1-B · alias (v1.0.4)
+    // Rótulo del punto en reproducción: Inicio / S1-A / S2-B · alias
     const currentWaypointLabel = useMemo(
-        () => formatWaypointScrubberLabel(sections, currentWaypointIndex),
-        [sections, currentWaypointIndex]
+        () => formatPlaybackLabel(sections, routeData.waypoints, currentTimelineEntry),
+        [sections, routeData.waypoints, currentTimelineEntry]
     );
 
     const ensurePlaybackLoaded = useCallback((actions, startPose) => {
@@ -643,9 +645,9 @@ export default function WROPlaybackPlanner() {
         for (let i = actions.length - 1; i >= 0; i--) {
             const action = actions[i];
             if (action.type === 'rotate') {
-                reversedActions.push({ ...action, angle: -action.angle });
+                reversedActions.push({ ...action, angle: -action.angle, reversed: true });
             } else if (action.type === 'move') {
-                reversedActions.push({ ...action, distance: -action.distance });
+                reversedActions.push({ ...action, distance: -action.distance, reversed: true });
             }
         }
 
@@ -718,9 +720,9 @@ export default function WROPlaybackPlanner() {
         for (let i = sectionActions.length - 1; i >= 0; i--) {
             const action = sectionActions[i];
             if (action.type === 'rotate') {
-                reversedActions.push({ ...action, angle: -action.angle });
+                reversedActions.push({ ...action, angle: -action.angle, reversed: true });
             } else if (action.type === 'move') {
-                reversedActions.push({ ...action, distance: -action.distance });
+                reversedActions.push({ ...action, distance: -action.distance, reversed: true });
             }
         }
 
@@ -1035,13 +1037,12 @@ export default function WROPlaybackPlanner() {
 
     const addSection = () => {
         const newId = uid('sec');
-        const randomColor = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
         setSections(prev => [...prev, {
             id: newId,
             name: `Sección ${prev.length + 1}`,
             points: [],
             actions: [],
-            color: randomColor,
+            color: nextSectionColor(prev),
             isVisible: true
         }]);
         setSelectedSectionId(newId);
@@ -1148,7 +1149,7 @@ export default function WROPlaybackPlanner() {
 
     const exportMission = () => {
         const data = buildMissionData({ fieldKey, grid, robot, initialPose, sections, unit });
-        downloadFile(toJson(data), 'application/json', `wro_mission_${new Date().toISOString().slice(0, 10)}.json`);
+        downloadFile(toJson(data), 'application/json', `sidelab_ruta_${new Date().toISOString().slice(0, 10)}.json`);
     };
 
     /** Ruta de solo movimientos para CodeSim; avisa si no hay nada que enviar. */
@@ -1226,6 +1227,13 @@ export default function WROPlaybackPlanner() {
 
                 // Replace mission state and clear undo/redo (avoid incompatible snapshots)
                 replaceMissionState({ sections: nextSections, initialPose: nextPose });
+                // Las secciones del archivo traen otros ids: seleccionar la primera,
+                // o "▶ Sección" no encontraría ninguna.
+                if (data.sections && nextSections.length) {
+                    setSelectedSectionId(nextSections[0].id);
+                    setExpandedSections([nextSections[0].id]);
+                    setSelectedNode(null);
+                }
             } catch (err) {
                 console.error("Error importando misión", err);
                 showDialog({ title: 'Archivo inválido' });

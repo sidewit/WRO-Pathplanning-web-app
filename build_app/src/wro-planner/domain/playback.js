@@ -459,6 +459,7 @@ export function usePlayback({
         // Progress
         currentActionIndex,
         currentWaypointIndex,
+        currentTimelineEntry: timeline[currentWaypointIndex - 1] ?? null,
         totalActions,
         totalWaypoints,
         progress,

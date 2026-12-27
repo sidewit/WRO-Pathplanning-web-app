@@ -60,6 +60,7 @@ export function buildPlaybackTimeline(actions, startPose, unitToPx = (u) => u) {
             actionEnd,
             poseAfter: { ...pose },
             pauseOnArrival,
+            reversed: Boolean(first.reversed),
         });
 
         i = actionEnd + 1;

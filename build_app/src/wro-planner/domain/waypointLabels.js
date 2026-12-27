@@ -137,33 +137,26 @@ export function normalizeSectionLabels(sections) {
 }
 
 /**
- * Scrubber label for a waypoint index.
- * Index 0 = "Inicio"; 1..N = label of the Nth waypoint in flatten order.
- * @param {Array} sections
- * @param {number} waypointIndex
- * @returns {string}
+ * Rótulo del punto al que acaba de llegar el robot en la reproducción.
+ * Sirve igual para Misión, Sección y en reversa: se busca el punto por su id,
+ * no por su posición dentro de lo que se está reproduciendo.
+ * @param {Array} sections - todas las secciones (dan el número "S2")
+ * @param {Array<{id:string,sectionId:string}>} waypoints - puntos visibles en orden de recorrido
+ * @param {{waypointId:string,reversed?:boolean}|null} entry - paso actual de la reproducción
+ * @returns {string} "Inicio" o "S2-A" (con alias si tiene)
  */
-export function formatWaypointScrubberLabel(sections, waypointIndex) {
-  if (!waypointIndex || waypointIndex <= 0) {
-    return 'Inicio';
-  }
+export function formatPlaybackLabel(sections, waypoints, entry) {
+  if (!entry) return 'Inicio';
 
-  let global = 0;
-  const list = Array.isArray(sections) ? sections : [];
-  for (let si = 0; si < list.length; si++) {
-    const pts = list[si]?.points ?? [];
-    for (let pi = 0; pi < pts.length; pi++) {
-      global += 1;
-      if (global === waypointIndex) {
-        const code = pts[pi]?.label || generateWaypointLabel(si + 1, pi);
-        return formatLabelWithAlias(code, pts[pi]?.displayName);
-      }
-    }
-  }
+  let index = waypoints.findIndex((w) => w.id === entry.waypointId);
+  if (index < 0) return 'Inicio';
+  // En reversa, al deshacer un punto el robot queda en el anterior.
+  if (entry.reversed) index -= 1;
+  if (index < 0) return 'Inicio';
 
-  // Past the end: show last waypoint label if any
-  if (global > 0) {
-    return formatWaypointScrubberLabel(sections, global);
-  }
-  return 'Inicio';
+  const point = waypoints[index];
+  const sectionIndex = sections.findIndex((s) => s.id === point.sectionId);
+  const pointIndex = waypoints.slice(0, index).filter((w) => w.sectionId === point.sectionId).length;
+  const code = point.label || generateWaypointLabel(sectionIndex + 1, pointIndex);
+  return formatLabelWithAlias(code, point.displayName);
 }

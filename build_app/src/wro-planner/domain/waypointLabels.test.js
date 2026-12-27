@@ -4,7 +4,7 @@ import {
   generateWaypointLabel,
   formatLabelWithAlias,
   normalizeSectionLabels,
-  formatWaypointScrubberLabel
+  formatPlaybackLabel
 } from './waypointLabels';
 
 describe('indexToLetter', () => {
@@ -250,34 +250,25 @@ describe('normalizeSectionLabels', () => {
   });
 });
 
-describe('formatWaypointScrubberLabel', () => {
-  const sections = [
-    {
-      name: 'Sección 1',
-      points: [
-        { x: 0, y: 0, label: 'S1-A' },
-        { x: 1, y: 1, label: 'S1-B', displayName: 'Base' },
-      ],
-    },
-    {
-      name: 'Sección 2',
-      points: [{ x: 2, y: 2, label: 'S2-A' }],
-    },
+describe('formatPlaybackLabel', () => {
+  const sections = [{ id: 'a' }, { id: 'b' }];
+  const waypoints = [
+    { id: 'p1', sectionId: 'a' },
+    { id: 'tmp_1', sectionId: 'b' },
+    { id: 'p3', sectionId: 'b', displayName: 'Meta' },
   ];
 
-  it('returns Inicio for index 0', () => {
-    expect(formatWaypointScrubberLabel(sections, 0)).toBe('Inicio');
+  it('usa la sección del punto, no la posición en lo que se reproduce', () => {
+    expect(formatPlaybackLabel(sections, waypoints, { waypointId: 'tmp_1' })).toBe('S2-A');
+    expect(formatPlaybackLabel(sections, waypoints, { waypointId: 'p3' })).toBe('S2-B · Meta');
   });
 
-  it('returns S1-A for first waypoint', () => {
-    expect(formatWaypointScrubberLabel(sections, 1)).toBe('S1-A');
+  it('en reversa muestra el punto al que llega', () => {
+    expect(formatPlaybackLabel(sections, waypoints, { waypointId: 'p3', reversed: true })).toBe('S2-A');
+    expect(formatPlaybackLabel(sections, waypoints, { waypointId: 'p1', reversed: true })).toBe('Inicio');
   });
 
-  it('includes alias when present', () => {
-    expect(formatWaypointScrubberLabel(sections, 2)).toBe('S1-B · Base');
-  });
-
-  it('returns S2-A for third waypoint', () => {
-    expect(formatWaypointScrubberLabel(sections, 3)).toBe('S2-A');
+  it('sin paso actual es Inicio', () => {
+    expect(formatPlaybackLabel(sections, waypoints, null)).toBe('Inicio');
   });
 });
