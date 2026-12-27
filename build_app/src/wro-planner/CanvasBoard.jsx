@@ -1,5 +1,6 @@
 import { drawMovePreview } from "./drawMovePreview";
 import { isDrag, isInsideRect } from "./domain/drawGesture";
+import { wheelZoom, movePan, gridDrawAlpha } from "./domain/viewport";
 import React, { useRef, useEffect, useCallback, useState, useMemo } from "react";
 import { DEG2RAD, RAD2DEG, SNAP_45_BASE_ANGLES, ZOOM_LIMITS } from "./domain/constants";
 import { normalizeAngle, getReferencePoint, getLastPoseOfSection, projectPointWithReference, computePoseUpToSection } from "./domain/geometry";
@@ -67,6 +68,7 @@ const CanvasBoard = ({
     setCursorGuide,
     cursorGuideColor,
     cursorGuideLineWidth,
+    cursorGuideAlpha,
     drawSessionRef,
     rightEraseTimerRef,
     rightPressActiveRef,
@@ -87,6 +89,7 @@ const CanvasBoard = ({
     setZoom,
     pan,
     setPan,
+    canPan = false,
     // NEW: Pre-calculated path segments from parent (stateless architecture)
     calculatedPathSegments = [],
     // NEW: Selected node for editing waypoint properties
@@ -615,10 +618,10 @@ const CanvasBoard = ({
             ctx.beginPath();
             // Parse hex color to rgb to apply alpha
             const hex = grid.color || '#ffffffff';
-            const r = parseInt(hex.slice(1, 40), 16);
+            const r = parseInt(hex.slice(1, 3), 16);
             const g = parseInt(hex.slice(3, 5), 16);
             const b = parseInt(hex.slice(5, 7), 16);
-            ctx.strokeStyle = `rgba(${r},${g},${b},${grid.lineAlpha})`;
+            ctx.strokeStyle = `rgba(${r},${g},${b},${gridDrawAlpha(grid.lineAlpha)})`;
             ctx.lineWidth = 1;
             const offX = grid.offsetX % sizePx;
             const offY = grid.offsetY % sizePx;
@@ -1092,7 +1095,7 @@ const CanvasBoard = ({
             const r = parseInt(hex.slice(1, 3), 16);
             const g = parseInt(hex.slice(3, 5), 16);
             const b = parseInt(hex.slice(5, 7), 16);
-            ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.45)`;
+            ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${cursorGuideAlpha})`;
             ctx.lineWidth = cursorGuideLineWidth || 1;
             ctx.setLineDash([6, 6]);
             ctx.beginPath();
@@ -1106,7 +1109,7 @@ const CanvasBoard = ({
             ctx.restore();
         }
 
-    }, [bgLayer, grid, unitToPx, sections, selectedSectionId, drawMode, hoverNode, ghost, isRunning, playPose, displayPose, showPlaybackOverlay, playbackPhase, currentWaypointIndex, totalWaypoints, robot, robotImgObj, actionCursorRef, initialPose, drawRobot, rulerActive, rulerPoints, pxToUnit, unit, cursorGuide, calculatedPathSegments, dragging, cursorGuideColor, cursorGuideLineWidth, selectedNode, obstacles, selectedObstacleId, missions, selectedMissionId, movePreview, previewInsetLeft]);
+    }, [bgLayer, grid, unitToPx, sections, selectedSectionId, drawMode, hoverNode, ghost, isRunning, playPose, displayPose, showPlaybackOverlay, playbackPhase, currentWaypointIndex, totalWaypoints, robot, robotImgObj, actionCursorRef, initialPose, drawRobot, rulerActive, rulerPoints, pxToUnit, unit, cursorGuide, calculatedPathSegments, dragging, cursorGuideColor, cursorGuideLineWidth, cursorGuideAlpha, selectedNode, obstacles, selectedObstacleId, missions, selectedMissionId, movePreview, previewInsetLeft]);
 
     useEffect(() => {
         const cvs = canvasRef.current;
@@ -1120,9 +1123,7 @@ const CanvasBoard = ({
 
     const handleWheel = useCallback((e) => {
         e.preventDefault();
-        // Zoom functionality
-        const delta = -Math.sign(e.deltaY) * 0.1;
-        setZoom(prev => Math.min(Math.max(0.1, prev + delta), 5));
+        setZoom(prev => wheelZoom(prev, e));
     }, [setZoom]);
 
     useEffect(() => {
@@ -1189,6 +1190,25 @@ const CanvasBoard = ({
         return null;
     };
 
+    const panBy = (dx, dy) => {
+        const width = canvasBaseSize.width * zoom;
+        const height = canvasBaseSize.height * zoom;
+        setPan(prev => movePan(prev, dx, dy, width, height));
+    };
+
+    // Deja de seguir las guías y muestra la mano mientras se mueve el mapa.
+    const showPanning = () => {
+        if (canvasRef.current) canvasRef.current.style.cursor = 'grabbing';
+        setCursorGuide(prev => ({ ...prev, visible: false }));
+        setGhost(prev => (prev.active ? { ...prev, active: false } : prev));
+    };
+
+    const startPan = (e) => {
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        isPanningRef.current = true;
+        lastPanPointRef.current = { x: e.clientX, y: e.clientY };
+    };
+
     const onCanvasDown = (e) => {
         if (isSettingOrigin) return;
 
@@ -1238,7 +1258,14 @@ const CanvasBoard = ({
                 start: { x: e.clientX, y: e.clientY },
                 dragged: false,
                 skipClick: false,
+                // Con zoom, este arrastre mueve el mapa en vez de trazar.
+                pan: canPan,
+                last: { x: e.clientX, y: e.clientY },
             };
+            return;
+        }
+        if (drawMode && canPan) {
+            startPan(e);
             return;
         }
 
@@ -1444,6 +1471,7 @@ const CanvasBoard = ({
 
             // If clicked on empty space, deselect
             setDragging({ active: false, sectionId: null, index: -1 });
+            if (canPan) startPan(e);
         }
     };
 
@@ -1451,9 +1479,22 @@ const CanvasBoard = ({
         if (isPanningRef.current) {
             const dx = e.clientX - lastPanPointRef.current.x;
             const dy = e.clientY - lastPanPointRef.current.y;
-            setPan(prev => ({ x: prev.x + dx, y: prev.y + dy }));
+            showPanning();
+            panBy(dx, dy);
             lastPanPointRef.current = { x: e.clientX, y: e.clientY };
             return;
+        }
+
+        const drag = drawSessionRef.current;
+        if (drag.active && drag.pan && drag.pointerId === e.pointerId) {
+            const here = { x: e.clientX, y: e.clientY };
+            if (drag.dragged || isDrag(drag.start, here)) {
+                drag.dragged = true;
+                showPanning();
+                panBy(here.x - drag.last.x, here.y - drag.last.y);
+                drag.last = here;
+                return;
+            }
         }
 
         if (!robot) return; // Safety check
@@ -1664,6 +1705,7 @@ const CanvasBoard = ({
         if (isPanningRef.current) {
             isPanningRef.current = false;
         }
+        if (canvasRef.current) canvasRef.current.style.cursor = '';
         const wasErasing = rightPressActiveRef.current || Boolean(rightEraseTimerRef.current);
         const wasDraggingStart = draggingStart;
         const wasDraggingWaypoint = dragging.active;
@@ -1687,7 +1729,7 @@ const CanvasBoard = ({
                 // Un arrastre es un solo tramo que termina donde se suelta.
                 if (session.dragged || isDrag(session.start, end)) {
                     session.skipClick = true;
-                    if (isInsideRect(end, release.currentTarget.getBoundingClientRect())) addDrawPoint(release);
+                    if (!session.pan && isInsideRect(end, release.currentTarget.getBoundingClientRect())) addDrawPoint(release);
                 }
             }
         }

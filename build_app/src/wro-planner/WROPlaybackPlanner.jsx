@@ -88,7 +88,8 @@ import {
 } from "./domain/waypointLabels";
 import {
     loadAppPreferences,
-    saveAppPreferences
+    saveAppPreferences,
+    CURSOR_DEFAULTS
 } from "./domain/appPreferencesStorage";
 import { useMissionHistory } from "./hooks/useMissionHistory";
 import { usePlanLibrary } from "./hooks/usePlanLibrary";
@@ -250,8 +251,19 @@ export default function WROPlaybackPlanner() {
     const [mapPan, setMapPan] = useState(0.5); // 0 = borde izquierdo, 1 = derecho
     const sideRef = useRef(null);
     const [cursorGuide, setCursorGuide] = useState({ x: 0, y: 0, visible: false });
-    const [cursorGuideColor, setCursorGuideColor] = useState('#ff0000ff');
-    const [cursorGuideLineWidth, setCursorGuideLineWidth] = useState(4);
+    const [cursorLines, setCursorLines] = useState(() => {
+        const { cursorColor, cursorWidth, cursorAlpha } = loadAppPreferences();
+        return { cursorColor, cursorWidth, cursorAlpha };
+    });
+    const { cursorColor: cursorGuideColor, cursorWidth: cursorGuideLineWidth, cursorAlpha: cursorGuideAlpha } = cursorLines;
+    const changeCursorLines = useCallback((changes) => {
+        setCursorLines(prev => ({ ...prev, ...changes }));
+        saveAppPreferences(changes);
+    }, []);
+    const resetLines = () => {
+        setGrid(g => ({ ...g, lineAlpha: DEFAULT_GRID.lineAlpha, color: DEFAULT_GRID.color }));
+        changeCursorLines(CURSOR_DEFAULTS);
+    };
     const [playbackSpeed, setPlaybackSpeed] = useState(3);
     const [autoPauseAtWaypoints, setAutoPauseAtWaypoints] = useState(false);
     const [ghostRobotOpacity, setGhostRobotOpacity] = useState(0.4);
@@ -1090,6 +1102,12 @@ export default function WROPlaybackPlanner() {
         setRulerActive(prev => !prev);
         setRulerPoints({ start: null, end: null });
     };
+
+    const wasZoomedRef = useRef(false);
+    useEffect(() => {
+        if (wasZoomedRef.current && zoom <= 1) setPan({ x: 0, y: 0 });
+        wasZoomedRef.current = zoom > 1;
+    }, [zoom]);
 
     const handleZoomIn = () => setZoom(z => Math.min(z + ZOOM_LIMITS.step, ZOOM_LIMITS.max));
     const handleZoomOut = () => setZoom(z => Math.max(z - ZOOM_LIMITS.step, ZOOM_LIMITS.min));
@@ -1946,6 +1964,7 @@ export default function WROPlaybackPlanner() {
                             setCursorGuide={setCursorGuide}
                             cursorGuideColor={cursorGuideColor}
                             cursorGuideLineWidth={cursorGuideLineWidth}
+                            cursorGuideAlpha={cursorGuideAlpha}
                             drawSessionRef={drawSessionRef}
                             rightEraseTimerRef={rightEraseTimerRef}
                             rightPressActiveRef={rightPressActiveRef}
@@ -1968,6 +1987,7 @@ export default function WROPlaybackPlanner() {
                             setZoom={setZoom}
                             pan={pan}
                             setPan={setPan}
+                            canPan={zoom > 1}
                             // Pass calculated path segments for optional overlay rendering
                             calculatedPathSegments={routeData.pathSegments}
                             // Selected node for editing
@@ -2171,9 +2191,10 @@ export default function WROPlaybackPlanner() {
                 unit={unit}
                 onToggleUnit={toggleUnit}
                 cursorGuideColor={cursorGuideColor}
-                setCursorGuideColor={setCursorGuideColor}
                 cursorGuideLineWidth={cursorGuideLineWidth}
-                setCursorGuideLineWidth={setCursorGuideLineWidth}
+                cursorGuideAlpha={cursorGuideAlpha}
+                onChangeCursorLines={changeCursorLines}
+                onResetLines={resetLines}
                 ghostRobotOpacity={ghostRobotOpacity}
                 setGhostRobotOpacity={setGhostRobotOpacity}
                 robotImageRotation={robotImageRotation}

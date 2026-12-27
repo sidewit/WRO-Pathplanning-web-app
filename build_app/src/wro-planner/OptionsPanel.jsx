@@ -15,8 +15,8 @@ const OptionsPanel = ({
     handleBgUpload, handleRobotImageUpload,
     setIsSettingOrigin,
     unit, onToggleUnit,
-    cursorGuideColor, setCursorGuideColor,
-    cursorGuideLineWidth, setCursorGuideLineWidth,
+    cursorGuideColor, cursorGuideLineWidth, cursorGuideAlpha,
+    onChangeCursorLines, onResetLines,
     ghostRobotOpacity, setGhostRobotOpacity,
     robotImageRotation, setRobotImageRotation,
     preventCollisions, setPreventCollisions,
@@ -116,6 +116,52 @@ const OptionsPanel = ({
                                     </div>
                                 </div>
                             </div>
+                        </div>
+                    </section>
+
+                    <section className="option-section">
+                        <header className="option-section__header">
+                            <h4 className="option-section__title">Líneas del mapa</h4>
+                            <p className="option-section__subtitle">Para que se vean más o menos. Con intensidad 0 % desaparecen.</p>
+                        </header>
+                        <div className="option-card">
+                            <span className="option-field__label">Cuadrícula (las líneas fijas)</span>
+                            <div className="option-card__grid option-card__grid--two">
+                                <div className="option-field option-field--range">
+                                    <div className="option-field__label">Intensidad</div>
+                                    <div className="option-field__controls">
+                                        <input type="range" aria-label="Intensidad de la cuadrícula" min={0} max={1} step={0.05} value={grid.lineAlpha} onChange={e => setGrid(g => ({ ...g, lineAlpha: Number(e.target.value) }))} />
+                                        <span className="option-field__value">{Math.round(grid.lineAlpha * 100)}%</span>
+                                    </div>
+                                </div>
+                                <div className="option-field">
+                                    <span className="option-field__label">Color</span>
+                                    <input type="color" aria-label="Color de la cuadrícula" className="option-field__control option-field__control--color" value={(grid.color || '#ffffff').slice(0, 7)} onChange={e => setGrid(g => ({ ...g, color: e.target.value + (grid.color?.slice(7) || 'ff') }))} />
+                                </div>
+                            </div>
+                            <div className="option-divider" />
+                            <span className="option-field__label">Cursor (las líneas que siguen al puntero)</span>
+                            <div className="option-card__grid option-card__grid--two">
+                                <div className="option-field option-field--range">
+                                    <div className="option-field__label">Intensidad</div>
+                                    <div className="option-field__controls">
+                                        <input type="range" aria-label="Intensidad de las líneas del cursor" min={0} max={1} step={0.05} value={cursorGuideAlpha} onChange={e => onChangeCursorLines({ cursorAlpha: Number(e.target.value) })} />
+                                        <span className="option-field__value">{Math.round(cursorGuideAlpha * 100)}%</span>
+                                    </div>
+                                </div>
+                                <div className="option-field">
+                                    <span className="option-field__label">Color</span>
+                                    <input type="color" aria-label="Color de las líneas del cursor" className="option-field__control option-field__control--color" value={cursorGuideColor.slice(0, 7)} onChange={e => onChangeCursorLines({ cursorColor: e.target.value + 'ff' })} />
+                                </div>
+                                <div className="option-field option-field--range">
+                                    <div className="option-field__label">Grosor</div>
+                                    <div className="option-field__controls">
+                                        <input type="range" aria-label="Grosor de las líneas del cursor" min={1} max={5} step={1} value={cursorGuideLineWidth} onChange={e => onChangeCursorLines({ cursorWidth: Number(e.target.value) })} />
+                                        <span className="option-field__value">{cursorGuideLineWidth}px</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" className="option-chip-button" onClick={onResetLines}>Restaurar líneas suaves</button>
                         </div>
                     </section>
 
@@ -222,29 +268,6 @@ const OptionsPanel = ({
                                     <span className="option-field__value">{unit}</span>
                                 </div>
                             </div>
-                            <div className="option-field option-field--range">
-                                <div className="option-field__label">Opacidad de líneas</div>
-                                <div className="option-field__controls">
-                                    <input
-                                        type="range"
-                                        min={0}
-                                        max={1}
-                                        step={0.05}
-                                        value={grid.lineAlpha}
-                                        onChange={e => setGrid(g => ({ ...g, lineAlpha: Number(e.target.value) }))}
-                                    />
-                                    <span className="option-field__value">{Math.round(grid.lineAlpha * 100)}%</span>
-                                </div>
-                            </div>
-                            <div className="option-field">
-                                <span className="option-field__label">Color de líneas</span>
-                                <input
-                                    type="color"
-                                    className="option-field__control option-field__control--color"
-                                    value={(grid.color || '#ffffff').slice(0, 7)}
-                                    onChange={e => setGrid(g => ({ ...g, color: e.target.value + (grid.color?.slice(7) || 'ff') }))}
-                                />
-                            </div>
                             <div className="option-card__grid option-card__grid--two">
                                 <div className="option-field option-field--range">
                                     <div className="option-field__label">Offset X</div>
@@ -288,32 +311,6 @@ const OptionsPanel = ({
                                             onChange={e => setGrid(g => ({ ...g, offsetY: Number(e.target.value) }))}
                                         />
                                         <span className="option-field__value">px</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="option-divider" />
-                            <div className="option-card__grid option-card__grid--two">
-                                <div className="option-field">
-                                    <span className="option-field__label">Color de guía del cursor</span>
-                                    <input
-                                        type="color"
-                                        className="option-field__control option-field__control--color"
-                                        value={(cursorGuideColor || '#ff0000').slice(0, 7)}
-                                        onChange={e => setCursorGuideColor(e.target.value + (cursorGuideColor?.slice(7) || 'ff'))}
-                                    />
-                                </div>
-                                <div className="option-field option-field--range">
-                                    <div className="option-field__label">Grosor de línea</div>
-                                    <div className="option-field__controls">
-                                        <input
-                                            type="range"
-                                            min={1}
-                                            max={5}
-                                            step={1}
-                                            value={cursorGuideLineWidth}
-                                            onChange={e => setCursorGuideLineWidth(Number(e.target.value))}
-                                        />
-                                        <span className="option-field__value">{cursorGuideLineWidth}px</span>
                                     </div>
                                 </div>
                             </div>

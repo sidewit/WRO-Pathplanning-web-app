@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { loadAppPreferences, saveAppPreferences } from './appPreferencesStorage';
+import { loadAppPreferences, saveAppPreferences, CURSOR_DEFAULTS } from './appPreferencesStorage';
 
 describe('appPreferencesStorage', () => {
   let localStorageMock;
@@ -30,7 +30,7 @@ describe('appPreferencesStorage', () => {
     it('should return default preferences when localStorage is empty', () => {
       const prefs = loadAppPreferences();
       
-      expect(prefs).toEqual({ fontScale: 1 });
+      expect(prefs).toEqual({ fontScale: 1, ...CURSOR_DEFAULTS });
       expect(localStorageMock.getItem).toHaveBeenCalledWith('wro-planner-preferences');
     });
 
@@ -40,7 +40,7 @@ describe('appPreferencesStorage', () => {
       
       const prefs = loadAppPreferences();
       
-      expect(prefs).toEqual({ fontScale: 1.15 });
+      expect(prefs).toEqual({ fontScale: 1.15, ...CURSOR_DEFAULTS });
     });
 
     it('should use default fontScale if stored value is missing', () => {
@@ -48,7 +48,7 @@ describe('appPreferencesStorage', () => {
       
       const prefs = loadAppPreferences();
       
-      expect(prefs).toEqual({ fontScale: 1 });
+      expect(prefs).toEqual({ fontScale: 1, ...CURSOR_DEFAULTS });
     });
 
     it('should handle corrupted data gracefully', () => {
@@ -56,7 +56,7 @@ describe('appPreferencesStorage', () => {
       
       const prefs = loadAppPreferences();
       
-      expect(prefs).toEqual({ fontScale: 1 });
+      expect(prefs).toEqual({ fontScale: 1, ...CURSOR_DEFAULTS });
       expect(console.warn).toHaveBeenCalledWith(
         'Failed to load app preferences:',
         expect.any(Error)
@@ -70,7 +70,7 @@ describe('appPreferencesStorage', () => {
       
       const prefs = loadAppPreferences();
       
-      expect(prefs).toEqual({ fontScale: 1 });
+      expect(prefs).toEqual({ fontScale: 1, ...CURSOR_DEFAULTS });
       expect(console.warn).toHaveBeenCalledWith(
         'Failed to load app preferences:',
         expect.any(Error)
@@ -98,7 +98,7 @@ describe('appPreferencesStorage', () => {
       
       expect(localStorageMock.setItem).toHaveBeenCalledWith(
         'wro-planner-preferences',
-        JSON.stringify(preferences)
+        JSON.stringify({ fontScale: 1.3, ...CURSOR_DEFAULTS })
       );
     });
 
@@ -138,7 +138,14 @@ describe('appPreferencesStorage', () => {
       saveAppPreferences(preferences);
       const loaded = loadAppPreferences();
       
-      expect(loaded).toEqual(preferences);
+      expect(loaded).toEqual({ ...preferences, ...CURSOR_DEFAULTS });
+    });
+
+    it('cambiar una preferencia no borra las otras', () => {
+      saveAppPreferences({ fontScale: 1.3 });
+      saveAppPreferences({ cursorAlpha: 0 });
+
+      expect(loadAppPreferences()).toEqual({ ...CURSOR_DEFAULTS, fontScale: 1.3, cursorAlpha: 0 });
     });
   });
 });

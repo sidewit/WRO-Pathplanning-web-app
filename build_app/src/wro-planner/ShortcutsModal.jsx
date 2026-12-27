@@ -17,6 +17,7 @@ const shortcuts = [
         category: 'Navegación', items: [
             { key: '+ / -', description: 'Zoom In / Zoom Out' },
             { key: 'Rueda del ratón', description: 'Zoom sobre el canvas' },
+            { key: 'Con zoom: clic + Arrastrar', description: 'Mover el mapa' },
             { key: 'Clic central + Arrastrar', description: 'Desplazar (Pan) el canvas' },
             { key: '↑ / ↓', description: 'Seleccionar sección anterior/siguiente' },
         ]

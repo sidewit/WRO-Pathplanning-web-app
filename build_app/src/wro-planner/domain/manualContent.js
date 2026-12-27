@@ -46,7 +46,7 @@ export const MANUAL = [
                     ['Sección', 'Reproduce solo la sección elegida. Mantén presionado para elegir adelante o atrás.'],
                     ['‹ II › ■', 'Punto anterior, pausa, punto siguiente y volver al inicio.'],
                     ['Punto y Velocidad', 'Arrastra Punto para revisar la pose en cada parada. Velocidad cambia la rapidez.'],
-                    ['Zoom', 'Acerca, aleja o centra el tapete.'],
+                    ['Zoom', 'Acerca, aleja o centra el tapete. Con más de 100 %, mantén el clic y arrastra para mover el mapa; un clic sin arrastrar sigue poniendo el punto.'],
                 ],
             },
         ],
@@ -65,7 +65,7 @@ export const MANUAL = [
             {
                 id: 'ajustes', title: 'Ajustes y ayuda', intro: 'Cambia el tapete y el robot, o repasa cómo se usa.',
                 items: [
-                    ['Opciones', 'Tapete, cuadrícula, robot, posición inicial y tamaño de letra.'],
+                    ['Opciones', 'Tapete, líneas del mapa (cuadrícula y cursor), robot, posición inicial y tamaño de letra.'],
                     ['Ver tutorial', 'En Ayuda. Repite el recorrido por los botones principales.'],
                     ['‹ Sidewit', 'Vuelve a la web de Sidewit.'],
                 ],

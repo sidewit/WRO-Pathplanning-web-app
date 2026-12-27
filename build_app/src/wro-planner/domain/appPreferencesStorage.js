@@ -5,8 +5,12 @@
 
 const STORAGE_KEY = 'wro-planner-preferences';
 
+/** Líneas que siguen al cursor: finas y suaves de entrada. */
+export const CURSOR_DEFAULTS = { cursorColor: '#ff0000ff', cursorWidth: 1, cursorAlpha: 0.35 };
+
 const DEFAULT_PREFERENCES = {
-  fontScale: 1 // Normal
+  fontScale: 1, // Normal
+  ...CURSOR_DEFAULTS
 };
 
 /**
@@ -18,9 +22,9 @@ export function loadAppPreferences() {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (!stored) return { ...DEFAULT_PREFERENCES };
     const parsed = JSON.parse(stored);
-    return {
-      fontScale: parsed.fontScale ?? DEFAULT_PREFERENCES.fontScale
-    };
+    return Object.fromEntries(
+      Object.entries(DEFAULT_PREFERENCES).map(([key, value]) => [key, parsed[key] ?? value])
+    );
   } catch (err) {
     console.warn('Failed to load app preferences:', err);
     return { ...DEFAULT_PREFERENCES };
@@ -33,7 +37,8 @@ export function loadAppPreferences() {
  */
 export function saveAppPreferences(preferences) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
+    // Se mezcla con lo guardado para que cambiar una preferencia no borre las otras.
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...loadAppPreferences(), ...preferences }));
   } catch (err) {
     console.error('Failed to save app preferences:', err);
   }
