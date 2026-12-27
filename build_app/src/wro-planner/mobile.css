@@ -47,7 +47,10 @@
 .sl-m-tile--on,
 .sl-app--landscape .sl-m-footer .sl-btn--play { background: var(--sl-green); border-color: var(--sl-green); color: #ffffff; }
 .sl-app--landscape .sl-side { width: 19rem; }
-.sl-app.sl-app--landscape .action-item input { width: 3.6rem; }
+.sl-app.sl-app--landscape .action-item input { width: 3.4rem; }
+.sl-app.sl-app--landscape .action-item__name { font-size: 0.78rem; }
+.sl-app.sl-app--landscape .action-item__drag svg { display: none; }
+.sl-app.sl-app--landscape .sections-panel .action-item__name { min-height: 0; }
 .sl-app--landscape .sl-side--hidden { display: none; }
 .sl-app--landscape .sl-stage .sl-zoom .sl-value { display: none; }
 .sl-m-float { position: fixed; bottom: 0.4rem; left: 50%; z-index: 30; width: min(30rem, calc(100vw - 10rem)); transform: translateX(-50%); padding: 0.25rem; border: 1px solid var(--sl-line); border-radius: 0.9rem; background: #ffffff; }

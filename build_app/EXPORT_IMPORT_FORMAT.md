@@ -125,6 +125,7 @@ Cada waypoint está en **mm** en el tapete.
 | `reverse`  | boolean | Si el tramo hasta este punto se recorre en reversa. |
 | `reference`| string  | Punto de referencia del robot: `"center"` o `"tip"`. |
 | `heading`  | number  | Orientación al llegar al punto, en **radianes** (opcional; se puede recalcular). |
+| `turn`     | string  | Opcional. Sentido del giro para llegar al punto: `"left"` o `"right"` (aunque sea el lado largo); `"left180"` o `"right180"` solo desempatan una media vuelta. Sin el campo se gira por el lado corto, como en los archivos anteriores. |
 
 ### 2.5 Acciones de una sección (`sections[].actions`)
 

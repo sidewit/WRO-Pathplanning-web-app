@@ -19,6 +19,8 @@ const MANUAL = [
     ['Movimientos', [
         ['Botón Movimientos', 'Abre o cierra la lista de giros y avances.'],
         ['Valores', 'Toca un número para cambiarlo. Un número negativo invierte el sentido.'],
+        ['⇄', 'En un giro, va por el otro lado y queda mirando igual (45° o 315°). En un avance, cambia entre Avanzar y Atrás.'],
+        ['Vista previa', 'Al tocar un movimiento, el tapete muestra lo que hará el robot.'],
         ['+ Nueva y ⋯', '+ Nueva crea un tramo aparte (tecla A). ⋯ cambia color, oculta o elimina la sección.'],
     ]],
     ['Reproducción y vista', [

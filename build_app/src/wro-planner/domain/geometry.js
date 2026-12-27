@@ -1,4 +1,5 @@
 import { SNAP_45_BASE_ANGLES, DEG2RAD, RAD2DEG } from "./constants";
+import { applyTurnSide, turnSideFor } from "./turn";
 
 export const normalizeAngle = (angle) => {
     let a = angle;
@@ -159,7 +160,7 @@ export const buildActionsFromPolyline = (points, startPose, pxToUnit) => {
             ? normalizeAngle(pt.heading)
             : normalizeAngle(headingToPoint + (segmentReverse ? Math.PI : 0));
         const targetHeading = storedHeading;
-        const ang = normalizeAngle(targetHeading - prev.theta);
+        const ang = applyTurnSide(normalizeAngle(targetHeading - prev.theta), pt.turn);
         const deg = ang * RAD2DEG;
         if (Math.abs(deg) > 1e-3) {
             acts.push({ type: 'rotate', angle: Number(deg.toFixed(2)) });
@@ -177,8 +178,10 @@ export const buildActionsFromPolyline = (points, startPose, pxToUnit) => {
 export const pointsFromActions = (actions, startPose, unitToPx) => {
     const pts = [];
     let pose = { ...startPose };
+    let turned = 0; // grados girados desde el último punto
     for (const a of actions) {
         if (a.type === 'rotate') {
+            turned += a.angle;
             pose.theta = normalizeAngle(pose.theta + a.angle * DEG2RAD);
         } else {
             const direction = Math.sign(a.distance) || 1;
@@ -196,7 +199,9 @@ export const pointsFromActions = (actions, startPose, unitToPx) => {
                 reverse: a.distance < 0,
                 reference: a.reference || 'center',
                 heading: pose.theta,
+                ...(turnSideFor(turned) && { turn: turnSideFor(turned) }),
             });
+            turned = 0;
         }
     }
     return pts;

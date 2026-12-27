@@ -19,7 +19,9 @@
  * @module WROPlaybackPlanner
  */
 
-import React, { useState, useRef, useCallback, useEffect, useMemo } from "react";
+import React, { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
+import { buildMovePreview } from "./domain/movePreview";
+import { keepPointData } from "./domain/turn";
 import TopBar from "./TopBar";
 import DrawToolbar from "./DrawToolbar";
 import ZoomControls from "./ZoomControls";
@@ -246,6 +248,9 @@ export default function WROPlaybackPlanner() {
     // Selected node for editing (clicked waypoint in canvas)
     // Format: { sectionId: string, index: number } or null
     const [selectedNode, setSelectedNode] = useState(null);
+
+    // Movimiento elegido en la lista, para mostrar su vista previa en el tapete
+    const [preview, setPreview] = useState(null);
 
     // Keyboard shortcuts help modal
     const [showShortcuts, setShowShortcuts] = useState(false);
@@ -558,8 +563,9 @@ export default function WROPlaybackPlanner() {
         const last = wps[wps.length - 1];
         return wps.length * 10000
             + Math.floor((last?.x || 0) + (last?.y || 0))
-            + Math.round(initialPose.theta * 1000);
-    }, [routeData.waypoints, initialPose.theta]);
+            + Math.round(initialPose.theta * 1000)
+            + Math.round(routeData.instructions.reduce((sum, i) => sum + (i.type === 'TURN' ? i.value : 0), 0));
+    }, [routeData.waypoints, routeData.instructions, initialPose.theta]);
 
     useEffect(() => {
         // Skip on initial mount
@@ -850,7 +856,11 @@ export default function WROPlaybackPlanner() {
             const modified = prevPx.map(s => {
                 if (s.id !== sectionId) return s;
                 const startPose = computePoseUpToSection(prevPx, initialPosePx, s.id, unitToPx);
-                const newPoints = pointsFromActions(newActions, startPose, unitToPx);
+                // Con un solo valor cambiado son los mismos puntos; al reordenar o borrar, no.
+                const oneEdit = s.actions.length === newActions.length
+                    && newActions.filter((a, i) => a !== s.actions[i]).length <= 1;
+                const generated = pointsFromActions(newActions, startPose, unitToPx);
+                const newPoints = oneEdit ? keepPointData(s.points, generated) : generated;
                 const endPose = getPoseAfterActions(startPose, newActions, unitToPx);
                 return {
                     ...s,
@@ -876,7 +886,7 @@ export default function WROPlaybackPlanner() {
             for (let i = changedIndex + 1; i < result.length; i++) {
                 const section = result[i];
                 const endPose = getPoseAfterActions(runningPose, section.actions, unitToPx);
-                const updatedPoints = pointsFromActions(section.actions, runningPose, unitToPx);
+                const updatedPoints = keepPointData(section.points, pointsFromActions(section.actions, runningPose, unitToPx));
                 result[i] = {
                     ...section,
                     points: updatedPoints,
@@ -1685,6 +1695,47 @@ export default function WROPlaybackPlanner() {
     const isLandscape = layout === 'landscape';
     const [sheet, setSheet] = useState(null);
     const movementsCollapsed = layout === 'portrait' ? false : isSectionsPanelCollapsed;
+    const movePreview = useMemo(
+        () => (movementsCollapsed || showPlaybackOverlay
+            ? null
+            : buildMovePreview(sectionsPx, initialPosePx, preview?.sectionId === selectedSectionId ? preview : null, unitToPx)),
+        [movementsCollapsed, showPlaybackOverlay, sectionsPx, initialPosePx, preview, selectedSectionId, unitToPx]
+    );
+
+    // El panel va encima del tapete: si taparía la vista previa, el tapete se corre a un lado.
+    const sideRef = useRef(null);
+    const [pressing, setPressing] = useState(false);
+    const handleStagePress = () => {
+        setPressing(true);
+        setPreview(null);
+        // Tras el clic: hasta entonces el tapete no se mueve y el toque cae donde se ve.
+        const release = () => {
+            window.removeEventListener('pointerup', release);
+            window.removeEventListener('pointercancel', release);
+            setTimeout(() => setPressing(false), 0);
+        };
+        window.addEventListener('pointerup', release);
+        window.addEventListener('pointercancel', release);
+    };
+    const [previewShift, setPreviewShift] = useState({ x: 0, inset: 0 });
+    useLayoutEffect(() => {
+        if (pressing) return;
+        let next = { x: 0, inset: 0 };
+        const canvas = containerRef.current?.querySelector('canvas');
+        const side = sideRef.current;
+        if (movePreview && canvas && side && layout !== 'portrait') {
+            const rect = canvas.getBoundingClientRect();
+            const left = rect.left - previewShift.x;
+            const reach = unitToPx(robot.length) + 12;
+            const { right: edge, width: sideWidth } = side.getBoundingClientRect();
+            // Lo que queda fuera del tapete no se ve igual: no se corre por ello.
+            const minX = Math.max(0, Math.min(movePreview.from.x, movePreview.next.x, movePreview.current.x));
+            const x = Math.round(Math.min(sideWidth, Math.max(0, edge - (left + (minX - reach) * zoom))));
+            next = { x, inset: Math.max(0, Math.round((edge - left - x) / zoom)) };
+        }
+        if (next.x !== previewShift.x || next.inset !== previewShift.inset) setPreviewShift(next);
+    }, [movePreview, layout, zoom, pan, canvasBaseSize.width, robot.length, unitToPx, previewShift, pressing]);
+
     const transportActive = isRunning || playbackPhase === "paused" || playbackPhase === "finished" || playbackPhase === "scrubbing";
     const hasRouteActions = (routeData.playbackActions?.length || 0) > 0;
     const playHandlers = {
@@ -1751,9 +1802,10 @@ export default function WROPlaybackPlanner() {
                     <div className="sl-mat relative flex-1 min-h-0 flex flex-col">
                     <div
                         ref={containerRef}
+                        onPointerDownCapture={handleStagePress}
                         className="sl-stage relative w-full flex-1 min-h-0 overflow-hidden flex flex-col items-center justify-center"
                     >
-                        <div className="absolute inset-0 z-0 flex items-center justify-center">
+                        <div className="absolute inset-0 z-0 flex items-center justify-center" style={previewShift.x ? { transform: `translateX(${previewShift.x}px)` } : undefined}>
                             <CanvasBoard
                             fieldKey={fieldKey}
                             bgImage={bgImage}
@@ -1854,12 +1906,14 @@ export default function WROPlaybackPlanner() {
                             setSelectedNode={setSelectedNode}
                             // Toggle reverse handler (respects selectedNode)
                             onToggleReverse={handleToggleReverse}
+                            movePreview={movePreview}
+                            previewInsetLeft={previewShift.inset}
                         />
                     </div>
                         <ZoomControls zoom={zoom} onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} onZoomReset={handleZoomReset} />
                     </div>
                 {/* Left Panel - SECTIONS */}
-                <aside className={`sl-side${movementsCollapsed ? ' sl-side--hidden' : ''}`}>
+                <aside ref={sideRef} className={`sl-side${movementsCollapsed ? ' sl-side--hidden' : ''}`}>
                     <SectionsPanel
                         sections={sections}
                         setSections={setSections}
@@ -1875,6 +1929,8 @@ export default function WROPlaybackPlanner() {
                         unit={unit}
                         beginTransaction={beginTransaction}
                         commitTransaction={commitTransaction}
+                        preview={preview}
+                        setPreview={setPreview}
                     />
                 </aside>
                     </div>

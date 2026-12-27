@@ -2,11 +2,12 @@ import React, { useState } from "react";
 import { IconChevronRight, IconChevronDown, IconEye, IconEyeOff, IconGripVertical, IconTrash } from "./icons";
 import { IconForward, IconBackward, IconTurnLeft, IconTurnRight } from "./RobotIcons";
 import { showDialog } from "./dialog";
+import { otherSide, TURN_EPS_DEG } from "./domain/turn";
 import "./SectionsPanel.css";
 
 const noop = () => {};
 
-const SectionsPanel = ({ sections, setSections, selectedSectionId, setSelectedSectionId, addSection, updateSectionActions, isCollapsed, setIsCollapsed, expandedSections, toggleSectionExpansion, toggleSectionVisibility, unit, beginTransaction = noop, commitTransaction = noop }) => {
+const SectionsPanel = ({ sections, setSections, selectedSectionId, setSelectedSectionId, addSection, updateSectionActions, isCollapsed, setIsCollapsed, expandedSections, toggleSectionExpansion, toggleSectionVisibility, unit, beginTransaction = noop, commitTransaction = noop, preview = null, setPreview = noop }) => {
     const [draggedAction, setDraggedAction] = useState(null);
 
     const [optionsFor, setOptionsFor] = useState(null);
@@ -49,6 +50,7 @@ const SectionsPanel = ({ sections, setSections, selectedSectionId, setSelectedSe
         const [movedItem] = reordered.splice(fromIndex, 1);
         reordered.splice(toIndex > fromIndex ? toIndex - 1 : toIndex, 0, movedItem);
 
+        setPreview(null);
         updateSectionActions(targetSectionId, reordered);
         setDraggedAction(null);
     };
@@ -164,36 +166,65 @@ const SectionsPanel = ({ sections, setSections, selectedSectionId, setSelectedSe
                                         s.actions.map((a, i) => {
                                             const info = describe(a);
                                             const shown = Math.abs(info.value);
+                                            const selected = preview?.sectionId === s.id && preview.index === i;
+                                            const select = (draft = null) => setPreview({ sectionId: s.id, index: i, count: s.actions.length, draft });
+                                            const replace = (value) => {
+                                                const newActions = [...s.actions];
+                                                newActions[i] = { ...a, [info.key]: value };
+                                                updateSectionActions(s.id, newActions);
+                                            };
+                                            const canFlip = a.type === 'rotate' ? Math.abs(a.angle) >= TURN_EPS_DEG : a.distance !== 0;
+                                            const longTurn = a.type === 'rotate' && Math.abs(a.angle) > 180;
+                                            const flipTo = a.type === 'rotate'
+                                                ? `Girar ${Math.abs(otherSide(a.angle))}° a la ${a.angle < 0 ? 'derecha' : 'izquierda'}`
+                                                : `Cambiar a ${a.distance < 0 ? 'Avanzar' : 'Atrás'}`;
                                             return (
+                                                <React.Fragment key={i}>
                                                 <div
-                                                    key={i}
+                                                    onClick={() => select()}
                                                     draggable
                                                     onDragStart={(e) => handleActionDragStart(e, s.id, i)}
                                                     onDragEnd={handleActionDragEnd}
                                                     onDragOver={(e) => e.preventDefault()}
                                                     onDrop={(e) => handleActionDrop(e, s.id, i)}
-                                                    className="action-item"
+                                                    className={`action-item${selected ? ' action-item--selected' : ''}`}
                                                 >
                                                     <div className="action-item__drag" title="Arrastra para ordenar">
                                                         <span>{i + 1}</span>
                                                         <IconGripVertical style={{ width: 12, height: 12 }} />
                                                     </div>
-                                                    <span className="action-item__name">{info.icon}{info.label}</span>
+                                                    <span className="action-item__name">
+                                                        <button type="button" className="action-item__pick" aria-pressed={selected}>
+                                                            {info.icon}{info.label}
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className="action-item__swap"
+                                                            disabled={!canFlip}
+                                                            onClick={() => replace(a.type === 'rotate' ? otherSide(a.angle) : -a.distance)}
+                                                            title={flipTo}
+                                                            aria-label={flipTo}
+                                                        >
+                                                            ⇄
+                                                        </button>
+                                                    </span>
                                                     <input
                                                         key={`${s.id}-${i}-${a.type}-${info.value}`}
                                                         type="number"
                                                         className="action-item__input"
                                                         aria-label={`${info.label} (${info.unit})`}
                                                         defaultValue={shown}
-                                                        onFocus={() => beginTransaction('edit-action')}
+                                                        onFocus={() => { select(); beginTransaction('edit-action'); }}
+                                                        onClick={(e) => e.stopPropagation()}
+                                                        onChange={(e) => select(parseFloat(e.target.value))}
                                                         onBlur={(e) => {
                                                             const typed = parseFloat(e.target.value);
                                                             const val = isNaN(typed) ? 0 : typed;
                                                             if (val !== shown) {
-                                                                const finalVal = (info.value < 0 ? -val : val) || 0;
-                                                                const newActions = [...s.actions];
-                                                                newActions[i] = { ...a, [info.key]: finalVal };
-                                                                updateSectionActions(s.id, newActions);
+                                                                let finalVal = (info.value < 0 ? -val : val) || 0;
+                                                                if (a.type === 'rotate') finalVal %= 360;
+                                                                replace(finalVal);
+                                                                select();
                                                                 e.target.value = Math.abs(finalVal);
                                                             } else {
                                                                 e.target.value = shown;
@@ -207,13 +238,19 @@ const SectionsPanel = ({ sections, setSections, selectedSectionId, setSelectedSe
                                                     <span className="action-item__unit">{info.unit}</span>
                                                     <button
                                                         type="button"
-                                                        onClick={() => { const arr = [...s.actions]; arr.splice(i, 1); updateSectionActions(s.id, arr); }}
+                                                        onClick={(e) => { e.stopPropagation(); setPreview(null); const arr = [...s.actions]; arr.splice(i, 1); updateSectionActions(s.id, arr); }}
                                                         className="action-item__delete"
                                                         aria-label="Borrar movimiento"
                                                     >
                                                         ×
                                                     </button>
                                                 </div>
+                                                {selected && longTurn && (
+                                                    <p className="action-item__note">
+                                                        Gira por el lado largo: queda mirando igual que con {Math.abs(otherSide(a.angle))}° a la {a.angle < 0 ? 'derecha' : 'izquierda'}.
+                                                    </p>
+                                                )}
+                                                </React.Fragment>
                                             );
                                         })
                                     )}

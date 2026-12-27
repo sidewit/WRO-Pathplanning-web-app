@@ -1,3 +1,4 @@
+import { drawMovePreview } from "./drawMovePreview";
 import React, { useRef, useEffect, useCallback, useState } from "react";
 import { DEG2RAD, RAD2DEG, SNAP_45_BASE_ANGLES } from "./domain/constants";
 import { normalizeAngle, getReferencePoint, getLastPoseOfSection, projectPointWithReference, computePoseUpToSection } from "./domain/geometry";
@@ -93,6 +94,8 @@ const CanvasBoard = ({
     setSelectedNode,
     // NEW: Toggle reverse handler from parent (respects selectedNode)
     onToggleReverse,
+    movePreview = null,
+    previewInsetLeft = 0,
     // Obstacle props
     obstacles = [],
     selectedObstacleId,
@@ -1025,6 +1028,15 @@ const CanvasBoard = ({
             drawRobot(ctx, initialPose, false, true);
         }
 
+        if (movePreview) {
+            const length = unitToPx(robot.length);
+            drawMovePreview(ctx, movePreview, {
+                front: unitToPx(robot.wheelOffset ?? robot.length / 2),
+                length,
+                width: unitToPx(robot.width),
+            }, unit, { left: previewInsetLeft, right: w, bottom: h });
+        }
+
         // Ruler
         if (rulerActive && rulerPoints.start && rulerPoints.end) {
             ctx.save();
@@ -1067,7 +1079,7 @@ const CanvasBoard = ({
             ctx.restore();
         }
 
-    }, [bgImage, bgOpacity, grid, unitToPx, sections, selectedSectionId, drawMode, hoverNode, ghost, isRunning, playPose, displayPose, showPlaybackOverlay, playbackPhase, currentWaypointIndex, totalWaypoints, robot, robotImgObj, actionCursorRef, initialPose, drawRobot, rulerActive, rulerPoints, pxToUnit, unit, cursorGuide, calculatedPathSegments, dragging, cursorGuideColor, cursorGuideLineWidth, selectedNode, obstacles, selectedObstacleId, missions, selectedMissionId]);
+    }, [bgImage, bgOpacity, grid, unitToPx, sections, selectedSectionId, drawMode, hoverNode, ghost, isRunning, playPose, displayPose, showPlaybackOverlay, playbackPhase, currentWaypointIndex, totalWaypoints, robot, robotImgObj, actionCursorRef, initialPose, drawRobot, rulerActive, rulerPoints, pxToUnit, unit, cursorGuide, calculatedPathSegments, dragging, cursorGuideColor, cursorGuideLineWidth, selectedNode, obstacles, selectedObstacleId, missions, selectedMissionId, movePreview, previewInsetLeft]);
 
     useEffect(() => {
         const cvs = canvasRef.current;
@@ -1342,7 +1354,9 @@ const CanvasBoard = ({
                     y: pointMm.y,
                     reverse: prevPoint.reverse,
                     reference: prevPoint.reference,
-                    heading: undefined // Allow auto-calculation based on segment
+                    heading: undefined, // Allow auto-calculation based on segment
+                    // El giro elegido se hace al empezar el tramo: pasa al punto nuevo.
+                    turn: currentSection.points[index + 1]?.turn
                 };
 
                 // COLLISION CHECK
@@ -1386,6 +1400,7 @@ const CanvasBoard = ({
                     const modified = prev.map(s => {
                         if (s.id !== currentSection.id) return s;
                         const newPts = [...s.points];
+                        if (newPts[index + 1]?.turn) newPts[index + 1] = { ...newPts[index + 1], turn: undefined };
                         newPts.splice(index + 1, 0, newPoint);
                         return { ...s, points: newPts };
                     });

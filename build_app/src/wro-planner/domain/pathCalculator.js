@@ -15,6 +15,7 @@
  */
 
 import { DEG2RAD, RAD2DEG } from "./constants";
+import { applyTurnSide } from "./turn";
 
 /* =====================================================================
  * HELPER FUNCTIONS
@@ -171,8 +172,8 @@ export function calculateRouteInstructions(initialPose, waypoints, pixelsPerUnit
             ? normalizeAngle(headingToTarget + Math.PI)
             : normalizeAngle(headingToTarget);
 
-        // Calculate turn angle (shortest path)
-        const turnAngleRad = shortestTurnAngle(robot.theta, targetHeading);
+        // Shortest path, unless the point asks for a side (point.turn)
+        const turnAngleRad = applyTurnSide(shortestTurnAngle(robot.theta, targetHeading), point.turn);
         const turnAngleDeg = radToDeg(turnAngleRad);
 
         // Generate TURN instruction if significant
@@ -433,6 +434,7 @@ export function flattenSectionsToWaypoints(sections) {
                 y: point.y,
                 reverse: Boolean(point.reverse),
                 reference: point.reference || 'center',
+                turn: point.turn,
                 sectionId: section.id,
                 sectionColor: section.color || '#888888',
                 pauseOnArrival: Boolean(point.pauseOnArrival),
