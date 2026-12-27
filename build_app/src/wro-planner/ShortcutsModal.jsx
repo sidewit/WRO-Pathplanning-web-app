@@ -23,7 +23,7 @@ const shortcuts = [
     },
     {
         category: 'Dibujo', items: [
-            { key: 'Q', description: 'Activar/desactivar Snap 45°' },
+            { key: 'Q', description: 'Activar/desactivar Enderezar giros' },
             { key: 'R', description: 'Alternar referencia Centro/Punta' },
             { key: 'O', description: 'Mostrar/ocultar robot fantasma al 100%' },
             { key: 'A', description: 'Agregar nueva sección' },

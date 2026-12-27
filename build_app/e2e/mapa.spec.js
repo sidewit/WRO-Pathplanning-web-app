@@ -73,10 +73,10 @@ test('con un punto elegido, Atrás cambia solo ese punto', async ({ page }) => {
     expect((await puntos(page)).map((p) => Boolean(p.reverse))).toEqual([true, false]);
 });
 
-test('Snap 45° endereza el trazo', async ({ page }) => {
+test('Enderezar giros endereza el trazo', async ({ page }) => {
     await abrir(page);
     await cerrarMovimientos(page);
-    const snap = page.getByRole('switch', { name: 'Snap 45°' });
+    const snap = page.getByRole('switch', { name: 'Enderezar giros' });
     await snap.click();
     await expect(snap).toBeChecked();
     await tocar(page, 1100, 450);
@@ -222,7 +222,7 @@ test('ratón: rueda hace zoom, botón central desplaza, clic derecho borra', asy
     expect((await lienzo(page).boundingBox()).x).toBeGreaterThan(con.x + 50);
 });
 
-test('ratón: arrastrar en Dibujar traza puntos seguidos', async ({ page }) => {
+test('ratón: arrastrar en Dibujar traza un solo tramo que termina donde se suelta', async ({ page }) => {
     test.skip(esCelular(), 'Solo con ratón');
     await abrir(page);
     await cerrarMovimientos(page);
@@ -235,7 +235,11 @@ test('ratón: arrastrar en Dibujar traza puntos seguidos', async ({ page }) => {
         await page.waitForTimeout(400);
     }
     await page.mouse.up();
-    expect((await puntos(page)).length).toBeGreaterThan(2);
+    const p = await puntos(page);
+    expect(p).toHaveLength(1);
+    cerca(p[0].x, 1650);
+    await deshacer(page);
+    expect(await puntos(page)).toHaveLength(0);
 });
 
 test('vertical: «Mapa grande» amplía el tapete y «Ver todo» lo devuelve', async ({ page }) => {

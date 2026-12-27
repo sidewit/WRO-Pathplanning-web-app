@@ -27,8 +27,8 @@ const DrawToolbar = ({
                 options={[{ value: true, label: 'Dibujar', icon: <IconDraw /> }, { value: false, label: 'Editar', icon: <IconEdit /> }]}
             />
             <div className="sl-trace" role="group" aria-label="Al trazar">
-                <button type="button" className="sl-switch" role="switch" aria-checked={snap45} onClick={() => setSnap45(v => !v)} title="Snap 45° (Q)">
-                    <span className="sl-switch__track" /><IconAngle />Snap 45°
+                <button type="button" className="sl-switch" role="switch" aria-checked={snap45} onClick={() => setSnap45(v => !v)} title="Enderezar giros a 45° (Q)">
+                    <span className="sl-switch__track" /><IconAngle />Enderezar giros
                 </button>
                 <Segmented
                     label="Dirección"

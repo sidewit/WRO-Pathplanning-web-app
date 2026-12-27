@@ -6,10 +6,10 @@ const MANUAL = [
         ['Sección', 'Reproduce solo la sección elegida. Mantén presionado para elegir adelante o atrás.'],
     ]],
     ['Herramientas de ruta', [
-        ['Dibujar / Editar', 'Dibujar añade puntos nuevos. Editar permite mover y seleccionar los que ya están. Tecla Tab.'],
+        ['Dibujar / Editar', 'Dibujar añade puntos nuevos: toca, o arrastra y suelta donde termina el tramo. Editar permite mover y seleccionar los que ya están. Tecla Tab.'],
         ['Adelante / Atrás', 'Sentido en que avanza el robot. Con un punto seleccionado, cambia solo ese punto.'],
         ['Centro / Punta', 'Qué parte del robot sigue la ruta. Tecla R.'],
-        ['Snap 45°', 'Ajusta los trazos a ángulos de 45°. Tecla Q.'],
+        ['Enderezar giros', 'Ajusta los trazos a ángulos de 45°. Tecla Q.'],
         ['Regla', 'Mide distancias en el tapete.'],
     ]],
     ['Añadir al tapete', [

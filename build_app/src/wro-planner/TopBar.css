@@ -149,6 +149,8 @@
 .sl-btn--small { height: 2rem; padding: 0 0.6rem; font-size: 0.82rem; }
 .sl-btn--danger { background: #c0392b; border-color: #c0392b; color: #ffffff; }
 .sl-btn--dangertext { color: #c0392b; }
+.sl-stage .sl-hint { box-sizing: border-box; position: absolute; top: 0.4rem; left: 50%; z-index: 5; width: max-content; max-width: calc(100% - 1rem); margin: 0; transform: translateX(-50%); padding: 0.25rem 0.7rem; border: 1px solid var(--sl-line); border-radius: 0.6rem; background: #ffffffee; color: var(--sl-ink); font-size: 0.85rem; line-height: 1.3; text-align: center; pointer-events: none; }
+.sl-stage .sl-hint--bottom { top: auto; bottom: 3.6rem; }
 .sl-stage .sl-zoom { position: absolute; right: 0.6rem; bottom: 0.6rem; z-index: 10; display: flex; align-items: center; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--sl-line); border-radius: 0.75rem; background: #ffffffee; }
 
 .sl-app .sl-topbar .sl-btn { height: 2.4rem; border: 1px solid var(--sl-line); font-size: 0.92rem; }

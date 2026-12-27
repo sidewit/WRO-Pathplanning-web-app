@@ -77,12 +77,12 @@ test('cada botón activo/apagado según las opciones', async ({ page }) => {
 /* Si aparece un botón nuevo en la pantalla principal, esta lista obliga a probarlo. */
 const PANTALLA = {
     escritorio: ['‹ Sidewit', 'Planificación', 'Archivo ▾', '⚙ Opciones', '? Ayuda ▾', 'Alejar', 'Acercar', 'Resetear vista',
-        'Movimientos', 'Dibujar', 'Editar', 'Snap 45°', 'Adelante', 'Atrás', 'Centro', 'Punta', 'Deshacer', 'Rehacer', '＋ Añadir ▾',
+        'Movimientos', 'Dibujar', 'Editar', 'Enderezar giros', 'Adelante', 'Atrás', 'Centro', 'Punta', 'Deshacer', 'Rehacer', '＋ Añadir ▾',
         '▶ Misión', '▶ Sección', 'Punto anterior', 'Pausar o reanudar', 'Punto siguiente', 'Volver al inicio', 'Regla'],
     'celular-vertical': ['Volver a Sidewit', 'Mis planificaciones', 'Deshacer', 'Rehacer', 'Más opciones', 'Alejar', 'Acercar',
-        'Resetear vista', '+ Nueva', 'Plegar sección', 'Opciones de la sección', 'Dibujar', 'Editar', 'Snap 45°', 'Adelante', 'Atrás',
+        'Resetear vista', '+ Nueva', 'Plegar sección', 'Opciones de la sección', 'Dibujar', 'Editar', 'Enderezar giros', 'Adelante', 'Atrás',
         '▶ Misión', '▶ Sección', '＋ Añadir', 'Mapa grande'],
-    'celular-acostado': ['Volver a Sidewit', 'Alejar', 'Acercar', 'Resetear vista', 'Dibujar', 'Editar', 'Snap 45°', 'Adelante', 'Atrás',
+    'celular-acostado': ['Volver a Sidewit', 'Alejar', 'Acercar', 'Resetear vista', 'Dibujar', 'Editar', 'Enderezar giros', 'Adelante', 'Atrás',
         '▶ Misión', 'Pasos', 'Deshacer', 'Añadir', 'Más'],
 };
 

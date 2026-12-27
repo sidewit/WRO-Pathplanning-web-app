@@ -51,8 +51,8 @@ export const MobileTools = ({ landscape, saveWarning, onBack, drawMode, setDrawM
             options={[{ value: true, label: 'Dibujar', icon: <IconDraw /> }, { value: false, label: 'Editar', icon: <IconEdit /> }]}
         />
         <div className="sl-m-row">
-            <button type="button" className="sl-switch sl-m-snap" role="switch" aria-checked={snap45} aria-label="Snap 45°" onClick={() => setSnap45(v => !v)}>
-                <span className="sl-switch__track" /><IconAngle /><span>45°</span>
+            <button type="button" className="sl-switch sl-m-snap" role="switch" aria-checked={snap45} aria-label="Enderezar giros" onClick={() => setSnap45(v => !v)}>
+                <span className="sl-switch__track" /><IconAngle /><span className="sl-m-snap__text">Enderezar giros</span>
             </button>
             <Segmented
                 label="Dirección"

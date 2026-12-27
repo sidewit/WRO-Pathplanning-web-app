@@ -19,7 +19,7 @@ El detalle con capturas queda en `e2e/reporte/` (`npx playwright show-report e2e
 | Área | Funciones | Archivo |
 |---|---|---|
 | Botones | Activos o apagados en cada momento; avisa si aparece un botón que el tester no conoce | `habilitados.spec.js` |
-| Mapa | Dibujar, editar, insertar, mover punto y salida, Adelante/Atrás, Centro/Punta, Snap 45°, deshacer/rehacer, obstáculos, marcas, regla, zoom, rueda, botón central, clic derecho | `mapa.spec.js` |
+| Mapa | Dibujar, editar, insertar, mover punto y salida, Adelante/Atrás, Centro/Punta, Enderezar giros, deshacer/rehacer, obstáculos, marcas, regla, zoom, rueda, botón central, clic derecho | `mapa.spec.js` |
 | Movimientos | Editar, borrar, ordenar, plegar, secciones (nueva, nombre, color, ocultar, eliminar) | `movimientos.spec.js` |
 | Reproducción | Misión y Sección adelante y atrás, pausa, punto a punto, barra, detener, pausa automática | `reproduccion.spec.js` |
 | Opciones | Tapetes, fondo propio, cuadrícula, origen, unidad, robot, posición inicial, letra, selector de robot | `opciones.spec.js` |

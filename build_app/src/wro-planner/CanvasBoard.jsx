@@ -1,4 +1,5 @@
 import { drawMovePreview } from "./drawMovePreview";
+import { isDrag, isInsideRect } from "./domain/drawGesture";
 import React, { useRef, useEffect, useCallback, useState } from "react";
 import { DEG2RAD, RAD2DEG, SNAP_45_BASE_ANGLES, ZOOM_LIMITS } from "./domain/constants";
 import { normalizeAngle, getReferencePoint, getLastPoseOfSection, projectPointWithReference, computePoseUpToSection } from "./domain/geometry";
@@ -67,7 +68,6 @@ const CanvasBoard = ({
     cursorGuideColor,
     cursorGuideLineWidth,
     drawSessionRef,
-    drawThrottleRef,
     rightEraseTimerRef,
     rightPressActiveRef,
     actionCursorRef,
@@ -131,9 +131,6 @@ const CanvasBoard = ({
     const [missionMode, setMissionMode] = useState('none');
     const [activeMissionId, setActiveMissionId] = useState(null);
     const missionStartRef = useRef({ x: 0, y: 0, mX: 0, mY: 0, mSize: 0 });
-
-    const DRAW_STEP_MIN_PX = 6;
-    const DRAW_AUTO_INTERVAL_MS = 340;
 
     const currentSection = sections.find(s => s.id === selectedSectionId);
 
@@ -1211,18 +1208,18 @@ const CanvasBoard = ({
         }
         if (e.button !== 0) return;
 
-        // Draw Mode: Add points to end
+        // Draw Mode: el punto se crea al soltar (toque: onClick; arrastre: onPointerUp)
         if (drawMode && currentSection) {
-            const basePose = currentSection.points.length
-                ? getLastPoseOfSection(currentSection, sections, initialPose, unitToPx)
-                : computePoseUpToSection(sections, initialPose, currentSection.id, unitToPx);
-            beginTransaction('draw');
+            if (!e.isPrimary) return;
+            // Con captura, el arrastre puede salir del tapete y volver sin cortarse.
+            e.currentTarget.setPointerCapture?.(e.pointerId);
             drawSessionRef.current = {
                 active: true,
-                lastPoint: { x: basePose.x, y: basePose.y, heading: basePose.theta },
-                addedDuringDrag: false,
+                pointerId: e.pointerId,
+                start: { x: e.clientX, y: e.clientY },
+                dragged: false,
+                skipClick: false,
             };
-            drawThrottleRef.current.lastAutoAddTs = 0;
             return;
         }
 
@@ -1589,15 +1586,10 @@ const CanvasBoard = ({
             const basePose = currentSection.points.length
                 ? getLastPoseOfSection(currentSection, sections, initialPose, unitToPx)
                 : computePoseUpToSection(sections, initialPose, currentSection.id, unitToPx);
-            const activeSession = drawSessionRef.current.active;
-            let anchorPose = basePose;
-            if (activeSession && drawSessionRef.current.lastPoint) {
-                const last = drawSessionRef.current.lastPoint;
-                anchorPose = {
-                    x: last.x,
-                    y: last.y,
-                    theta: typeof last.heading === 'number' ? last.heading : basePose.theta,
-                };
+            const anchorPose = basePose;
+            const session = drawSessionRef.current;
+            if (session.active && session.pointerId === e.pointerId && isDrag(session.start, { x: e.clientX, y: e.clientY })) {
+                session.dragged = true;
             }
 
             const projection = projectPointWithReference({ rawPoint: p, anchorPose, reference: segmentReference, reverse: reverseDrawing, halfRobotLengthPx: unitToPx(robot.wheelOffset ?? robot.length / 2), snap45, baseAngles: SNAP_45_BASE_ANGLES });
@@ -1642,68 +1634,20 @@ const CanvasBoard = ({
                 originX: anchorPose.x,
                 originY: anchorPose.y,
                 active: true,
-                active: true,
                 isInvalid: isInvalid, // Visual feedback prop
                 collisionType: collisionType,
             });
-
-            if (activeSession) {
-                const dist = segmentReference === 'tip' ? projection.referenceDistance : projection.distanceCenter;
-                if (dist >= DRAW_STEP_MIN_PX) {
-                    const now = Date.now();
-                    const last = drawThrottleRef.current.lastAutoAddTs;
-
-                    // Block auto-add if collision detected
-                    if (preventCollisions && isInvalid) {
-                        return;
-                    }
-
-                    if (now - last < DRAW_AUTO_INTERVAL_MS) {
-                        return;
-                    }
-                    const centerPoint = projection.center;
-
-                    // COLLISION CHECK
-                    if (preventCollisions) {
-                        const paddingPx = unitToPx(collisionPadding);
-                        const widthPx = unitToPx(robot.width);
-                        const lengthPx = unitToPx(robot.length);
-                        const robotPx = { width: widthPx, length: lengthPx };
-
-                        if (checkPathCollision(anchorPose, centerPoint, widthPx, obstacles, paddingPx) ||
-                            checkRotationCollision(centerPoint, obstacles, robotPx, paddingPx)) {
-                            return;
-                        }
-                    }
-
-                    const centerMm = pxToMmPointForCanvas(centerPoint.x, centerPoint.y);
-                    setSections(prev => {
-                        const modified = prev.map(s => {
-                            if (s.id !== currentSection.id) return s;
-                            const newPts = [...s.points, { x: centerMm.x, y: centerMm.y, reverse: reverseDrawing, reference: segmentReference, heading: projection.theta }];
-                            return { ...s, points: newPts };
-                        });
-                        return recalcSectionsAndConvertToMm(modified);
-                    });
-                    drawSessionRef.current = {
-                        active: true,
-                        lastPoint: { x: centerPoint.x, y: centerPoint.y, heading: projection.theta },
-                        addedDuringDrag: true,
-                    };
-                    drawThrottleRef.current.lastAutoAddTs = now;
-                }
-            }
         }
     };
 
-    const onCanvasUp = () => {
+    // release: el evento pointerup; sin él (salida o cancelación) no se crea ningún punto.
+    const onCanvasUp = (release) => {
         if (isPanningRef.current) {
             isPanningRef.current = false;
         }
         const wasErasing = rightPressActiveRef.current || Boolean(rightEraseTimerRef.current);
         const wasDraggingStart = draggingStart;
         const wasDraggingWaypoint = dragging.active;
-        const wasDrawing = drawSessionRef.current.active;
 
         rightPressActiveRef.current = false;
         if (rightEraseTimerRef.current) {
@@ -1716,14 +1660,22 @@ const CanvasBoard = ({
         // Only stop the "active" dragging (movement)
         setDragging(prev => ({ ...prev, active: false }));
 
-        if (drawSessionRef.current.active) {
-            drawSessionRef.current = { active: false, lastPoint: null, addedDuringDrag: drawSessionRef.current.addedDuringDrag };
+        const session = drawSessionRef.current;
+        if (session.active && (!release || release.pointerId === session.pointerId)) {
+            session.active = false;
+            if (release && release.button === 0 && drawMode && !rulerActive) {
+                const end = { x: release.clientX, y: release.clientY };
+                // Un arrastre es un solo tramo que termina donde se suelta.
+                if (session.dragged || isDrag(session.start, end)) {
+                    session.skipClick = true;
+                    if (isInsideRect(end, release.currentTarget.getBoundingClientRect())) addDrawPoint(release);
+                }
+            }
         }
-        drawThrottleRef.current.lastAutoAddTs = 0;
         setGhost(prev => (prev.active ? { ...prev, active: false } : prev));
 
         // Commit any open continuous-edit transaction as one undo step
-        if (wasErasing || wasDraggingStart || wasDraggingWaypoint || wasDrawing) {
+        if (wasErasing || wasDraggingStart || wasDraggingWaypoint) {
             commitTransaction();
         }
 
@@ -1748,19 +1700,9 @@ const CanvasBoard = ({
         onCanvasUp();
     };
 
-    const onCanvasClick = (e) => {
-        if (isSettingOrigin) {
-            const p = canvasPos(e, false);
-            setGrid(g => ({ ...g, offsetX: p.x, offsetY: p.y }));
-            setIsSettingOrigin(false);
-            return;
-        }
-        if (rulerActive) return;
-        if (!drawMode || !currentSection) return;
-        if (drawSessionRef.current.addedDuringDrag) {
-            drawSessionRef.current = { active: false, lastPoint: null, addedDuringDrag: false };
-            return;
-        }
+    // Añade un punto al final de la sección, donde apunta el evento.
+    const addDrawPoint = (e) => {
+        if (!currentSection) return;
         const rawPoint = canvasPos(e, false);
         const p = snapGrid ? canvasPos(e, true) : rawPoint;
         const basePose = currentSection.points.length
@@ -1792,8 +1734,23 @@ const CanvasBoard = ({
             });
             return recalcSectionsAndConvertToMm(modified);
         });
-        drawSessionRef.current = { active: false, lastPoint: null, addedDuringDrag: false };
-        drawThrottleRef.current.lastAutoAddTs = Date.now();
+    };
+
+    const onCanvasClick = (e) => {
+        if (isSettingOrigin) {
+            const p = canvasPos(e, false);
+            setGrid(g => ({ ...g, offsetX: p.x, offsetY: p.y }));
+            setIsSettingOrigin(false);
+            return;
+        }
+        if (rulerActive) return;
+        if (!drawMode || !currentSection) return;
+        // El arrastre ya creó su punto al soltar.
+        if (drawSessionRef.current.skipClick) {
+            drawSessionRef.current.skipClick = false;
+            return;
+        }
+        addDrawPoint(e);
     };
 
     return (
@@ -1811,7 +1768,7 @@ const CanvasBoard = ({
                 onPointerDown={onCanvasDown}
                 onPointerMove={onCanvasMove}
                 onPointerUp={onCanvasUp}
-                onPointerCancel={onCanvasUp}
+                onPointerCancel={() => onCanvasUp()}
                 onPointerLeave={onCanvasLeave}
                 onClick={onCanvasClick}
             />

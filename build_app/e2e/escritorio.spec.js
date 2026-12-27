@@ -23,7 +23,7 @@ test('Tab, Q y R', async ({ page }) => {
     await pulsar(page, 'Tab');
     await activo(page, 'Editar');
     await pulsar(page, 'q');
-    await expect(page.getByRole('switch', { name: 'Snap 45°' })).toBeChecked();
+    await expect(page.getByRole('switch', { name: 'Enderezar giros' })).toBeChecked();
     await pulsar(page, 'r');
     await activo(page, 'Punta');
 });

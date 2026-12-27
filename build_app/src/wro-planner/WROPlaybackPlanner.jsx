@@ -21,6 +21,7 @@
 
 import React, { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 import { buildMovePreview } from "./domain/movePreview";
+import { drawHintText, sectionsHaveRoute } from "./domain/drawHint";
 import { keepPointData } from "./domain/turn";
 import TopBar from "./TopBar";
 import DrawToolbar from "./DrawToolbar";
@@ -298,8 +299,7 @@ export default function WROPlaybackPlanner() {
     // =========================================================================
     // REFS
     // =========================================================================
-    const drawSessionRef = useRef({ active: false, lastPoint: null, addedDuringDrag: false });
-    const drawThrottleRef = useRef({ lastAutoAddTs: 0 });
+    const drawSessionRef = useRef({ active: false, pointerId: null, start: null, dragged: false, skipClick: false });
     const rightEraseTimerRef = useRef(null);
     const rightPressActiveRef = useRef(false);
     const containerRef = useRef(null);
@@ -1935,7 +1935,6 @@ export default function WROPlaybackPlanner() {
                             cursorGuideColor={cursorGuideColor}
                             cursorGuideLineWidth={cursorGuideLineWidth}
                             drawSessionRef={drawSessionRef}
-                            drawThrottleRef={drawThrottleRef}
                             rightEraseTimerRef={rightEraseTimerRef}
                             rightPressActiveRef={rightPressActiveRef}
                             actionCursorRef={actionCursorRef}
@@ -1968,6 +1967,11 @@ export default function WROPlaybackPlanner() {
                             previewInsetLeft={previewShift.inset}
                         />
                     </div>
+                        {drawMode && !pressing && !rulerActive && !isSettingOrigin && !showPlaybackOverlay && !sectionsHaveRoute(sections) && (
+                            <p className={`sl-hint${initialPosePx.y < canvasBaseSize.height * 0.22 ? ' sl-hint--bottom' : ''}`}>
+                                {drawHintText(layout, activeReverse)}
+                            </p>
+                        )}
                         {layout !== 'portrait' && zoomControls}
                     </div>
                     {/* En celular vertical van debajo del tapete para no taparlo */}
