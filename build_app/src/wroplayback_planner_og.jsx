@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
-import juniorFieldImg from "./assets/WRO-2025-GameMat-Junior2025.jpg";
-import elementaryFieldImg from "./assets/WRO-2025-GameMat-Elementary2025.jpg";
-import doubleTennisFieldImg from "./assets/WRO-2025_RoboSports_Double-Tennis_Playfield.jpg";
+import juniorFieldImg from "./assets/WRO-2025-GameMat-Junior2025.webp";
+import elementaryFieldImg from "./assets/WRO-2025-GameMat-Elementary2025.webp";
+import doubleTennisFieldImg from "./assets/WRO-2025_RoboSports_Double-Tennis_Playfield.webp";
 
 
 // WRO Mission Planner – Reproducción (v19 - Snap 45°)

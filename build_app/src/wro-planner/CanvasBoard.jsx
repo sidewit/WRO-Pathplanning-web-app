@@ -1,6 +1,6 @@
 import { drawMovePreview } from "./drawMovePreview";
 import { isDrag, isInsideRect } from "./domain/drawGesture";
-import React, { useRef, useEffect, useCallback, useState } from "react";
+import React, { useRef, useEffect, useCallback, useState, useMemo } from "react";
 import { DEG2RAD, RAD2DEG, SNAP_45_BASE_ANGLES, ZOOM_LIMITS } from "./domain/constants";
 import { normalizeAngle, getReferencePoint, getLastPoseOfSection, projectPointWithReference, computePoseUpToSection } from "./domain/geometry";
 import { checkIntersection, isPointInside, checkPathCollision, checkRotationCollision } from "./domain/collision";
@@ -570,6 +570,32 @@ const CanvasBoard = ({
         ctx.restore();
     }, [robot, robotImgObj, unitToPx, drawMode, reverseDrawing, ghostRobotOpacity, ghostOpacityOverride, robotImageRotation]);
 
+    // El tapete y su velo no cambian al mover o reproducir: se dibujan una sola vez
+    // al tamaño del lienzo y cada cuadro solo copia el resultado.
+    const bgLayer = useMemo(() => {
+        const { width, height } = canvasBaseSize;
+        if (!bgImage || !width || !height) return null;
+        const layer = document.createElement('canvas');
+        layer.width = width;
+        layer.height = height;
+        const ctx = layer.getContext('2d');
+        if (!ctx) return null;
+        const paint = () => {
+            ctx.clearRect(0, 0, width, height);
+            ctx.imageSmoothingQuality = 'high';
+            ctx.globalAlpha = bgOpacity;
+            ctx.drawImage(bgImage, 0, 0, width, height);
+            ctx.globalAlpha = 1;
+            // Velo blanco solo en pantalla para que la ruta resalte; no cambia bgOpacity.
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.fillRect(0, 0, width, height);
+        };
+        paint();
+        // Si el navegador descarta la capa por falta de memoria, se vuelve a pintar.
+        layer.addEventListener('contextrestored', paint);
+        return layer;
+    }, [bgImage, bgOpacity, canvasBaseSize]);
+
     const draw = useCallback(() => {
         const canvas = canvasRef.current;
         if (!canvas) return;
@@ -581,14 +607,7 @@ const CanvasBoard = ({
         ctx.clearRect(0, 0, w, h);
 
         // Background
-        if (bgImage) {
-            ctx.globalAlpha = bgOpacity;
-            ctx.drawImage(bgImage, 0, 0, w, h);
-            ctx.globalAlpha = 1;
-            // Velo blanco solo en pantalla para que la ruta resalte; no cambia bgOpacity.
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
-            ctx.fillRect(0, 0, w, h);
-        }
+        if (bgLayer) ctx.drawImage(bgLayer, 0, 0, w, h);
 
         // Grid
         const sizePx = unitToPx(grid.cellSize);
@@ -1087,7 +1106,7 @@ const CanvasBoard = ({
             ctx.restore();
         }
 
-    }, [bgImage, bgOpacity, grid, unitToPx, sections, selectedSectionId, drawMode, hoverNode, ghost, isRunning, playPose, displayPose, showPlaybackOverlay, playbackPhase, currentWaypointIndex, totalWaypoints, robot, robotImgObj, actionCursorRef, initialPose, drawRobot, rulerActive, rulerPoints, pxToUnit, unit, cursorGuide, calculatedPathSegments, dragging, cursorGuideColor, cursorGuideLineWidth, selectedNode, obstacles, selectedObstacleId, missions, selectedMissionId, movePreview, previewInsetLeft]);
+    }, [bgLayer, grid, unitToPx, sections, selectedSectionId, drawMode, hoverNode, ghost, isRunning, playPose, displayPose, showPlaybackOverlay, playbackPhase, currentWaypointIndex, totalWaypoints, robot, robotImgObj, actionCursorRef, initialPose, drawRobot, rulerActive, rulerPoints, pxToUnit, unit, cursorGuide, calculatedPathSegments, dragging, cursorGuideColor, cursorGuideLineWidth, selectedNode, obstacles, selectedObstacleId, missions, selectedMissionId, movePreview, previewInsetLeft]);
 
     useEffect(() => {
         const cvs = canvasRef.current;

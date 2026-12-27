@@ -1,8 +1,8 @@
-import juniorFieldImg2026 from "../../assets/WRO-2026-GameMat-Junior2026.jpg";
-import elementaryFieldImg2026 from "../../assets/WRO-2026-GameMat-Elementary2026.jpg";
-import juniorFieldImg from "../../assets/WRO-2025-GameMat-Junior2025.jpg";
-import elementaryFieldImg from "../../assets/WRO-2025-GameMat-Elementary2025.jpg";
-import doubleTennisFieldImg from "../../assets/WRO-2025_RoboSports_Double-Tennis_Playfield.jpg";
+import juniorFieldImg2026 from "../../assets/WRO-2026-GameMat-Junior2026.webp";
+import elementaryFieldImg2026 from "../../assets/WRO-2026-GameMat-Elementary2026.webp";
+import juniorFieldImg from "../../assets/WRO-2025-GameMat-Junior2025.webp";
+import elementaryFieldImg from "../../assets/WRO-2025-GameMat-Elementary2025.webp";
+import doubleTennisFieldImg from "../../assets/WRO-2025_RoboSports_Double-Tennis_Playfield.webp";
 
 export const DEG2RAD = Math.PI / 180;
 export const RAD2DEG = 180 / Math.PI;
