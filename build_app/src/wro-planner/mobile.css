@@ -1,0 +1,70 @@
+/* Celular. Los colores salen de las variables --sl-* de TopBar.css. */
+.sl-app.sl-app--mobile { height: 100vh; height: 100dvh; overflow: hidden; }
+.sl-app--mobile .sl-logo { font-size: 1.6rem; }
+.sl-app--mobile .sl-seg__item { gap: 0.4rem; }
+
+.sl-m-icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--sl-line); border-radius: 0.65rem; background: #ffffff; font-size: 1.15rem; font-weight: 600; color: var(--sl-ink); }
+.sl-m-header { display: flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.55rem; border-bottom: 1px solid var(--sl-line); }
+
+/* ---------- Vertical: tapete, herramientas, movimientos y reproducir ---------- */
+.sl-app--portrait .sl-body,
+.sl-app--portrait .sl-main,
+.sl-app--portrait .sl-mat { display: contents; }
+.sl-app--portrait .sl-m-header { order: 0; }
+.sl-app--portrait .sl-stage { order: 1; flex: none !important; height: 48.4vw; max-height: 45dvh; }
+.sl-app--portrait .sl-m-tools { order: 2; display: flex; flex-direction: column; gap: 0.45rem; padding: 0.55rem; border-bottom: 1px solid var(--sl-line); }
+.sl-app--portrait .sl-side { order: 3; position: static; display: flex; flex: 1 1 0; min-height: 0; width: 100%; border-right: none; }
+.sl-app--portrait .sl-moves-panel__header [aria-label="Cerrar movimientos"] { display: none; }
+.sl-app--portrait .sl-m-footer { order: 4; display: flex; align-items: center; gap: 0.45rem; padding: 0.5rem 0.55rem calc(0.5rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--sl-line); }
+.sl-app--portrait .sl-m-row { display: flex; align-items: stretch; gap: 0.45rem; }
+.sl-app--portrait .sl-m-row .sl-seg { flex: 1; }
+.sl-app--portrait .sl-m-footer .sl-btn { height: 3rem; }
+.sl-app--portrait .sl-m-footer .sl-btn--play { flex: 1; background: var(--sl-green); border-color: var(--sl-green); color: #ffffff; font-size: 1.05rem; }
+.sl-app .sl-m-snap { gap: 0.3rem; padding: 0 0.6rem; border: 1px solid var(--sl-line); border-radius: 0.75rem; background: #ffffff; font-size: 0.9rem; }
+.sl-app--portrait .sl-stage .sl-zoom .sl-value { display: none; }
+
+/* ---------- Acostado: columna, tapete y columna ---------- */
+.sl-app.sl-app--landscape { display: grid; grid-template-columns: calc(4.25rem + env(safe-area-inset-left)) minmax(0, 1fr) calc(4.25rem + env(safe-area-inset-right)); grid-template-rows: minmax(0, 1fr); }
+.sl-app--landscape .sl-body { grid-column: 2; grid-row: 1; min-height: 0; }
+.sl-app--landscape .sl-m-tools { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 0.25rem; min-height: 0; overflow-y: auto; padding: 0.3rem 0 0.3rem env(safe-area-inset-left); border-right: 1px solid var(--sl-line); }
+.sl-app--landscape .sl-m-row { display: contents; }
+.sl-app--landscape .sl-m-footer { grid-column: 3; grid-row: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 0.25rem; min-height: 0; overflow-y: auto; padding: 0.3rem env(safe-area-inset-right) 0.3rem 0; border-left: 1px solid var(--sl-line); }
+.sl-app .sl-seg--vertical { grid-auto-flow: row; grid-auto-rows: 1fr; width: 3.75rem; padding: 3px; flex-shrink: 0; }
+.sl-app .sl-seg--vertical .sl-seg__thumb { right: 3px; left: 3px; top: 3px; bottom: auto; width: auto; height: calc(50% - 3px); }
+.sl-app.sl-app--landscape .sl-seg--vertical .sl-seg__item { flex-direction: column; justify-content: center; gap: 1px; height: 2.8rem; padding: 0; font-size: 0.65rem; }
+.sl-app--landscape .sl-m-snap { flex-direction: column; justify-content: center; gap: 1px; width: 3.75rem; min-height: 3rem; padding: 0.2rem 0; font-size: 0.65rem; }
+.sl-app--landscape .sl-m-snap .sl-switch__track { transform: scale(0.8); }
+.sl-m-exit { flex-shrink: 0; width: 3.75rem; height: 2.1rem; border: 1px solid var(--sl-line); border-radius: 0.6rem; background: #ffffff; font-size: 0.8rem; font-weight: 600; color: var(--sl-ink); }
+.sl-m-tile,
+.sl-app--landscape .sl-m-footer .sl-btn { display: flex; flex-shrink: 0; flex-direction: column; align-items: center; justify-content: center; gap: 0; width: 3.75rem; height: 3.1rem; padding: 0; border: 1px solid var(--sl-line); border-radius: 0.65rem; background: #ffffff; font-size: 0.65rem; font-weight: 600; color: var(--sl-ink); }
+.sl-m-tile__icon { font-size: 1.15rem; line-height: 1.2; }
+.sl-m-tile--on,
+.sl-app--landscape .sl-m-footer .sl-btn--play { background: var(--sl-green); border-color: var(--sl-green); color: #ffffff; }
+.sl-app--landscape .sl-side { width: 19rem; }
+.sl-app.sl-app--landscape .action-item input { width: 3.6rem; }
+.sl-app--landscape .sl-side--hidden { display: none; }
+.sl-app--landscape .sl-stage .sl-zoom .sl-value { display: none; }
+.sl-m-float { position: fixed; bottom: 0.4rem; left: 50%; z-index: 30; width: min(30rem, calc(100vw - 10rem)); transform: translateX(-50%); padding: 0.25rem; border: 1px solid var(--sl-line); border-radius: 0.9rem; background: #ffffff; }
+
+.sl-m-transport { display: flex; flex: 1; align-items: center; gap: 0.3rem; min-width: 0; }
+.sl-app .sl-m-transport .playback-scrubber { flex: 1; min-width: 0; }
+.sl-app .sl-m-transport .playback-scrubber__range { flex: 1; width: 100%; min-width: 0; }
+.sl-app .sl-m-transport .playback-scrubber__label { min-width: 0; }
+
+/* ---------- Hojas ---------- */
+.sl-m-veil { position: fixed; inset: 0; z-index: 70; display: flex; align-items: flex-end; justify-content: center; background: rgba(32, 38, 45, 0.45); }
+.sl-m-sheet { display: flex; flex-direction: column; gap: 0.5rem; width: min(32rem, 100%); max-height: 85dvh; overflow-y: auto; padding: 0.75rem 0.9rem calc(1rem + env(safe-area-inset-bottom)); border-radius: 1.25rem 1.25rem 0 0; background: #ffffff; }
+.sl-m-sheet__head { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; }
+.sl-m-sheet__head h2 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.sl-m-sheet > * { flex-shrink: 0; }
+.sl-m-sheet .sl-add { justify-content: flex-start; height: 3.2rem; }
+.sl-m-item { display: flex; align-items: center; gap: 0.5rem; min-height: 2.9rem; padding: 0 0.3rem; border: none; border-bottom: 1px solid var(--sl-line); background: transparent; font-size: 0.98rem; font-weight: 600; text-align: left; text-decoration: none; color: var(--sl-ink); }
+.sl-m-item--on { background: var(--sl-soft); }
+.sl-m-speed { display: flex; align-items: center; gap: 0.6rem; min-height: 2.9rem; font-weight: 600; }
+.sl-m-speed input { flex: 1; accent-color: var(--sl-green); }
+
+/* En pantallas angostas «Adelante/Atrás» debe caber junto a 45° */
+.sl-app--portrait .sl-m-row .sl-seg { min-width: 0; }
+.sl-app.sl-app--portrait .sl-m-row .sl-seg__item { gap: 0.25rem; min-width: 0; padding: 0 0.2rem; font-size: 0.85rem; }
+.sl-app--portrait .sl-m-row .sl-seg__item svg { width: 1.35rem; flex-shrink: 0; }
+.sl-app--mobile .sl-manual { box-sizing: border-box; width: 100vw; }

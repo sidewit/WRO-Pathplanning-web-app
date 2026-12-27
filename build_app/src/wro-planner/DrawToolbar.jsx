@@ -1,27 +1,7 @@
 import React, { useState } from "react";
 import { IconUndo, IconRedo } from "./icons";
+import Segmented from "./Segmented";
 import { IconForward, IconBackward, IconCenter, IconTip, IconDraw, IconEdit, IconAngle } from "./RobotIcons";
-
-/** Dos opciones lado a lado; un rectángulo se desliza hasta la activa. */
-const Segmented = ({ label, options, value, onSelect, small = false }) => {
-    const active = Math.max(0, options.findIndex(option => option.value === value));
-    return (
-        <div className={`sl-seg${small ? ' sl-seg--small' : ''}`} role="group" aria-label={label}>
-            <span className="sl-seg__thumb" style={{ transform: `translateX(${active * 100}%)` }} />
-            {options.map(option => (
-                <button
-                    key={String(option.value)}
-                    type="button"
-                    className={`sl-seg__item${value === option.value ? ' sl-seg__item--on' : ''}`}
-                    aria-pressed={value === option.value}
-                    onClick={() => value !== option.value && onSelect(option.value)}
-                >
-                    {option.icon}{option.label}
-                </button>
-            ))}
-        </div>
-    );
-};
 
 const DrawToolbar = ({
     movementsOpen, movementsCount, onToggleMovements,

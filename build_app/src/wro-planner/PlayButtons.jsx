@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
 
 /** Reproducir Misión o Sección. Mantener presionado abre la opción en reversa. */
-const PlayButtons = ({ startMission, startMissionReverse, startSection, startSectionReverse }) => {
+const PlayButtons = ({ startMission, startMissionReverse, startSection, startSectionReverse, only = null }) => {
     const [quickMenu, setQuickMenu] = useState({ open: false, target: null, anchor: { x: 0, y: 0 } });
     const longPressTimerRef = useRef(null);
     const pointerStateRef = useRef({ pointerId: null, target: null, triggered: false });
@@ -20,7 +20,7 @@ const PlayButtons = ({ startMission, startMissionReverse, startSection, startSec
 
     const triggerQuickMenu = useCallback((target, el) => {
         const rect = el.getBoundingClientRect();
-        setQuickMenu({ open: true, target, anchor: { x: Math.max(8, rect.left + rect.width / 2 - 100), y: rect.top - 8 } });
+        setQuickMenu({ open: true, target, anchor: { x: Math.max(8, Math.min(window.innerWidth - 248, rect.left + rect.width / 2 - 100)), y: rect.top - 8, below: rect.top < 170 ? rect.bottom + 8 : null } });
     }, []);
 
     const handlePointerDown = useCallback((e, target) => {
@@ -77,12 +77,12 @@ const PlayButtons = ({ startMission, startMissionReverse, startSection, startSec
 
     return (
         <>
-            {playButton('mission', 'Misión', startMission, "sl-btn sl-btn--quiet sl-btn--play")}
-            {playButton('section', 'Sección', startSection, "sl-btn sl-btn--quiet")}
+            {only !== 'section' && playButton('mission', 'Misión', startMission, "sl-btn sl-btn--quiet sl-btn--play")}
+            {only !== 'mission' && playButton('section', 'Sección', startSection, "sl-btn sl-btn--quiet")}
             {quickMenu.open && (
                 <>
                     <div className="sl-backdrop" onClick={closeQuickMenu} />
-                    <div className="sl-menu__list" style={{ position: 'fixed', top: 'auto', bottom: window.innerHeight - quickMenu.anchor.y, left: quickMenu.anchor.x }}>
+                    <div className="sl-menu__list" style={{ position: 'fixed', left: quickMenu.anchor.x, ...(quickMenu.anchor.below === null ? { top: 'auto', bottom: window.innerHeight - quickMenu.anchor.y } : { top: quickMenu.anchor.below }) }}>
                         <span className="sl-menu__title">{quickMenu.target === 'mission' ? 'Reproducir Misión' : 'Reproducir Sección'}</span>
                         {menuItem("▶ Adelante", () => runForward(quickMenu.target))}
                         {menuItem("◀ Atrás", () => runReverse(quickMenu.target))}

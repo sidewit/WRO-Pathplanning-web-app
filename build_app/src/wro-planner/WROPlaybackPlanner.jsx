@@ -24,6 +24,8 @@ import TopBar from "./TopBar";
 import DrawToolbar from "./DrawToolbar";
 import ZoomControls from "./ZoomControls";
 import { showDialog } from "./dialog";
+import { MobileHeader, MobileTools, MobileFooter, MobileSheets } from "./MobileBars";
+import { useLayout } from "./hooks/useLayout";
 import BottomBar from "./BottomBar";
 import ManualPanel from "./ManualPanel";
 import SectionsPanel from "./SectionsPanel";
@@ -1468,24 +1470,56 @@ export default function WROPlaybackPlanner() {
         window.location.assign('/sidelab');
     };
 
+    // Celular: vertical y acostado tienen su propia disposición (MobileBars.jsx)
+    const layout = useLayout();
+    const isMobile = layout !== 'desktop';
+    const isLandscape = layout === 'landscape';
+    const [sheet, setSheet] = useState(null);
+    const movementsCollapsed = layout === 'portrait' ? false : isSectionsPanelCollapsed;
+    const transportActive = isRunning || playbackPhase === "paused" || playbackPhase === "finished" || playbackPhase === "scrubbing";
+    const hasRouteActions = (routeData.playbackActions?.length || 0) > 0;
+    const playHandlers = {
+        startMission: handleStartMission,
+        startMissionReverse: handleStartMissionReverse,
+        startSection: handleStartSection,
+        startSectionReverse: handleStartSectionReverse,
+    };
+    const transportProps = {
+        playbackPhase, isPaused, pauseResume,
+        onStepPrev: handleStepPrev,
+        onStepNext: handleStepNext,
+        onReturnToStart: handleReturnToStart,
+        canStepPrev: canStepPrev || (playbackPhase === "idle" && hasRouteActions),
+        canStepNext: canStepNext || (playbackPhase === "idle" && hasRouteActions),
+        scrubberValue: currentWaypointIndex,
+        scrubberMax: Math.max(totalWaypoints, routeData.waypoints?.length || 0),
+        onScrubberChange: handleSeekToWaypoint,
+        scrubberDisabled: !hasRouteActions,
+        currentWaypointLabel,
+    };
+
     // =========================================================================
     // RENDER
     // =========================================================================
 
     return (
-        <div className="sl-app h-screen w-full bg-white flex flex-col overflow-hidden">
-            <TopBar
-                onBackToSidewit={handleBackToSidewit}
-                setShowOptions={setShowOptions}
-                onOpenShortcuts={() => setShowShortcuts(true)}
-                onToggleManual={() => setShowManual(v => !v)}
-                onExportRoute={exportMission}
-                onImportRoute={importMission}
-                onExportObstacles={handleExportObstacles}
-                onImportObstacles={handleImportObstacles}
-                onExportMissions={handleExportMissions}
-                onImportMissions={handleImportMissions}
-            />
+        <div className={`sl-app h-screen w-full bg-white flex flex-col overflow-hidden${isMobile ? ` sl-app--mobile sl-app--${layout}` : ''}`}>
+            {isLandscape ? null : isMobile ? (
+                <MobileHeader onBack={handleBackToSidewit} canUndo={canUndo} canRedo={canRedo} onUndo={handleUndo} onRedo={handleRedo} onMore={() => setSheet('more')} />
+            ) : (
+                <TopBar
+                    onBackToSidewit={handleBackToSidewit}
+                    setShowOptions={setShowOptions}
+                    onOpenShortcuts={() => setShowShortcuts(true)}
+                    onToggleManual={() => setShowManual(v => !v)}
+                    onExportRoute={exportMission}
+                    onImportRoute={importMission}
+                    onExportObstacles={handleExportObstacles}
+                    onImportObstacles={handleImportObstacles}
+                    onExportMissions={handleExportMissions}
+                    onImportMissions={handleImportMissions}
+                />
+            )}
 
             {/* Main Content Area */}
             <div className="sl-body">
@@ -1603,7 +1637,7 @@ export default function WROPlaybackPlanner() {
                         <ZoomControls zoom={zoom} onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} onZoomReset={handleZoomReset} />
                     </div>
                 {/* Left Panel - SECTIONS */}
-                <aside className={`sl-side${isSectionsPanelCollapsed ? ' sl-side--hidden' : ''}`}>
+                <aside className={`sl-side${movementsCollapsed ? ' sl-side--hidden' : ''}`}>
                     <SectionsPanel
                         sections={sections}
                         setSections={setSections}
@@ -1611,7 +1645,7 @@ export default function WROPlaybackPlanner() {
                         setSelectedSectionId={setSelectedSectionId}
                         addSection={addSection}
                         updateSectionActions={updateSectionActions}
-                        isCollapsed={isSectionsPanelCollapsed}
+                        isCollapsed={movementsCollapsed}
                         setIsCollapsed={setIsSectionsPanelCollapsed}
                         expandedSections={expandedSections}
                         toggleSectionExpansion={toggleSectionExpansion}
@@ -1622,6 +1656,8 @@ export default function WROPlaybackPlanner() {
                     />
                 </aside>
                     </div>
+                    {!isMobile && (
+                    <>
                     <DrawToolbar
                         movementsOpen={!isSectionsPanelCollapsed}
                         movementsCount={sections.reduce((total, sec) => total + (sec.actions?.length || 0), 0)}
@@ -1666,6 +1702,8 @@ export default function WROPlaybackPlanner() {
                         playbackSpeed={playbackSpeed}
                         setPlaybackSpeed={setPlaybackSpeed}
                     />
+                    </>
+                    )}
                 </main>
 
                 {/* Right Panel - WAYPOINTS INSTRUCTIONS (oculto: SHOW_INSTRUCTIONS_PANEL) */}
@@ -1690,6 +1728,59 @@ export default function WROPlaybackPlanner() {
                 </aside>
                 )}
             </div>
+
+            {isMobile && (
+                <>
+                    <MobileTools
+                        landscape={isLandscape}
+                        onBack={handleBackToSidewit}
+                        drawMode={drawMode}
+                        setDrawMode={setDrawMode}
+                        reverse={activeReverse}
+                        onToggleReverse={handleToggleReverse}
+                        snap45={snap45}
+                        setSnap45={setSnap45}
+                    />
+                    <MobileFooter
+                        landscape={isLandscape}
+                        transportActive={transportActive}
+                        transport={transportProps}
+                        play={playHandlers}
+                        movementsOpen={!isSectionsPanelCollapsed}
+                        onToggleMovements={() => setIsSectionsPanelCollapsed(v => !v)}
+                        canUndo={canUndo}
+                        onUndo={handleUndo}
+                        onAdd={() => setSheet('add')}
+                        onMore={() => setSheet('more')}
+                    />
+                    <MobileSheets
+                        sheet={sheet}
+                        onClose={() => setSheet(null)}
+                        landscape={isLandscape}
+                        onAddObstacle={handleAddObstacle}
+                        onAddMission={handleAddMission}
+                        referenceMode={referenceMode}
+                        onReferenceModeChange={setReferenceMode}
+                        rulerActive={rulerActive}
+                        onToggleRuler={handleRulerToggle}
+                        playbackSpeed={playbackSpeed}
+                        setPlaybackSpeed={setPlaybackSpeed}
+                        canRedo={canRedo}
+                        onRedo={handleRedo}
+                        startSection={handleStartSection}
+                        startSectionReverse={handleStartSectionReverse}
+                        onExportRoute={exportMission}
+                        onImportRoute={importMission}
+                        onExportObstacles={handleExportObstacles}
+                        onImportObstacles={handleImportObstacles}
+                        onExportMissions={handleExportMissions}
+                        onImportMissions={handleImportMissions}
+                        onOpenOptions={() => setShowOptions(true)}
+                        onOpenManual={() => setShowManual(true)}
+                        onOpenShortcuts={() => setShowShortcuts(true)}
+                    />
+                </>
+            )}
 
             <OptionsPanel
                 showOptions={showOptions}
