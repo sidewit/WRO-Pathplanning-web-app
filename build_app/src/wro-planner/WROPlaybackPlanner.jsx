@@ -1750,6 +1750,12 @@ export default function WROPlaybackPlanner() {
     const layout = useLayout();
     const isMobile = layout !== 'desktop';
     const isLandscape = layout === 'landscape';
+
+    // En celular no hay tecla Supr: botón para borrar lo seleccionado, en el lado opuesto del tapete.
+    const selectedObstacle = obstaclesPx.find(o => o.id === selectedObstacleId);
+    const selectedItem = selectedObstacle || missionsPx.find(m => m.id === selectedMissionId);
+    const showDeleteItem = isMobile && !isRunning && Boolean(selectedItem);
+    const deleteItemOnTop = showDeleteItem && selectedItem.y > canvasBaseSize.height / 2;
     const [sheet, setSheet] = useState(null);
     const movementsCollapsed = layout === 'portrait' ? false : isSectionsPanelCollapsed;
     // Elegir un movimiento corta la reproducción (también la ya terminada): si no, taparía la vista previa.
@@ -2007,6 +2013,11 @@ export default function WROPlaybackPlanner() {
                             </p>
                         )}
                         {layout !== 'portrait' && zoomControls}
+                        {showDeleteItem && (
+                            <button type="button" className={`sl-btn sl-btn--dangertext sl-m-delete${deleteItemOnTop ? ' sl-m-delete--top' : ''}`} onClick={selectedObstacle ? handleDeleteObstacle : handleDeleteMission}>
+                                {selectedObstacle ? 'Borrar obstáculo' : 'Borrar marca'}
+                            </button>
+                        )}
                     </div>
                     {/* En celular vertical van debajo del tapete para no taparlo */}
                     {layout === 'portrait' && (
