@@ -19,7 +19,7 @@ describe('appPreferencesStorage', () => {
       };
     })();
 
-    global.localStorage = localStorageMock;
+    globalThis.localStorage = localStorageMock;
     
     // Clear console methods to avoid noise in tests
     vi.spyOn(console, 'warn').mockImplementation(() => {});

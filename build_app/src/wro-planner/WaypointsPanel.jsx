@@ -232,9 +232,8 @@ const WaypointsPanel = ({
                         </p>
                     </div>
                 ) : (
-                    sectionGroups.map((section, sectionIndex) => {
+                    sectionGroups.map((section) => {
                         const isExpanded = expandedSections.includes(section.id);
-                        const canDelete = sectionGroups.length > 1 || section.instructions.length > 0;
 
                         return (
                             <div key={section.id} className="waypoints-section">
@@ -354,25 +353,3 @@ export default WaypointsPanel;
  * />
  * ```
  * ===================================================================== */
-
-/**
- * Creates the handleDeleteSection helper for use in parent components.
- * This is a factory function that returns the handler.
- * 
- * @param {Function} setWaypoints - The setState function for waypoints
- * @returns {Function} The handleDeleteSection callback
- * 
- * @example
- * // In your parent component:
- * import { createDeleteSectionHandler } from './WaypointsPanel';
- * 
- * const [waypoints, setWaypoints] = useState([]);
- * const handleDeleteSection = createDeleteSectionHandler(setWaypoints);
- */
-export function createDeleteSectionHandler(setWaypoints) {
-    return function handleDeleteSection(sectionId) {
-        setWaypoints(prevWaypoints =>
-            prevWaypoints.filter(wp => wp.sectionId !== sectionId)
-        );
-    };
-}

@@ -3,8 +3,8 @@ import { isDrag, isInsideRect } from "./domain/drawGesture";
 import { wheelZoom, movePan, gridDrawAlpha } from "./domain/viewport";
 import React, { useRef, useEffect, useCallback, useState, useMemo } from "react";
 import { DEG2RAD, RAD2DEG, SNAP_45_BASE_ANGLES, ZOOM_LIMITS } from "./domain/constants";
-import { normalizeAngle, getReferencePoint, getLastPoseOfSection, projectPointWithReference, computePoseUpToSection } from "./domain/geometry";
-import { checkIntersection, isPointInside, checkPathCollision, checkRotationCollision } from "./domain/collision";
+import { getLastPoseOfSection, projectPointWithReference, computePoseUpToSection } from "./domain/geometry";
+import { checkIntersection, checkPathCollision, checkRotationCollision } from "./domain/collision";
 
 // Función para convertir índice numérico a letra (A, B, C... Z, AA, AB, etc.)
 const indexToLetter = (index) => {
@@ -20,7 +20,6 @@ const indexToLetter = (index) => {
 };
 
 const CanvasBoard = ({
-    fieldKey,
     bgImage,
     bgOpacity,
     grid,
@@ -55,7 +54,6 @@ const CanvasBoard = ({
     setReverseDrawing,
     zoom,
     canvasBaseSize,
-    setCanvasBaseSize,
     ghost,
     setGhost,
     dragging,
@@ -116,7 +114,6 @@ const CanvasBoard = ({
     // History transaction hooks (optional; no-ops if parent does not wire them)
     beginTransaction = () => {},
     commitTransaction = () => {},
-    cancelTransaction: _cancelTransaction = () => {},
 }) => {
     const canvasRef = useRef(null);
     const containerRef = useRef(null);
@@ -280,7 +277,7 @@ const CanvasBoard = ({
                 setDragging({ active: false, sectionId: null, index: -1 });
             }
         }
-    }, [dragging, isRunning, sections, selectedSectionId, initialPose, setDrawMode, setSnap45, addSection, setSelectedSectionId, setReferenceMode, setReverseDrawing, setGhostOpacityOverride, setSections, setDragging, pxToUnit, unitToPx, selectedNode, setSelectedNode, onToggleReverse, selectedObstacleId, onDeleteObstacle, onSelectObstacle, selectedMissionId, onDeleteMission, onSelectMission, recalcSectionsAndConvertToMm]);
+    }, [dragging, isRunning, sections, selectedSectionId, setDrawMode, setSnap45, addSection, setSelectedSectionId, setReferenceMode, setReverseDrawing, setGhostOpacityOverride, setSections, setDragging, selectedNode, setSelectedNode, onToggleReverse, selectedObstacleId, onDeleteObstacle, onSelectObstacle, selectedMissionId, onDeleteMission, recalcSectionsAndConvertToMm, setZoom]);
 
     const handleKeyUp = useCallback((e) => {
         if (e.code === 'Space') {
@@ -420,7 +417,6 @@ const CanvasBoard = ({
             // Wheel Axis is at (0,0)
             // Front of robot is at +wheelOffsetPx
             // Back of robot is at +wheelOffsetPx - lPx
-            const frontX = wheelOffsetPx;
             const backX = wheelOffsetPx - lPx;
 
             ctx.fillRect(backX, -wPx / 2, lPx, wPx);
@@ -786,7 +782,7 @@ const CanvasBoard = ({
                     ctx.lineWidth = isSelected ? 3 : 2;
                     ctx.stroke();
                     break;
-                case 'star':
+                case 'star': {
                     const spikes = 5;
                     const outerRadius = halfSize;
                     const innerRadius = halfSize * 0.5;
@@ -806,6 +802,7 @@ const CanvasBoard = ({
                     ctx.lineWidth = isSelected ? 3 : 2;
                     ctx.stroke();
                     break;
+                }
                 case 'circle':
                 default:
                     ctx.beginPath();

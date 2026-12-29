@@ -27,7 +27,6 @@ const shortestTurnAngle = (from, to) => {
 };
 
 const radToDeg = (rad) => rad * RAD2DEG;
-const degToRad = (deg) => deg * DEG2RAD;
 
 // Main calculation function (inlined for standalone testing)
 function calculateRouteInstructions(initialPose, waypoints, pixelsPerUnit = 1) {

@@ -57,19 +57,11 @@ import {
     pxToMmSections
 } from "./domain/constants";
 import {
-    normalizeAngle,
-    getReferencePoint,
     computePoseUpToSection,
-    getLastPoseOfSection,
-    buildReversePlayback,
-    buildActionsFromPolyline,
     pointsFromActions,
-    projectPointWithReference,
     getPoseAfterActions
 } from "./domain/geometry";
 import {
-    recalcAfterEditStable as recalcAllFollowingSections,
-    recalcSectionFromPointsStable as recalcSectionFromPoints,
     recalcSectionsFromPointsStable
 } from "./domain/sections_stable";
 import {
@@ -83,7 +75,6 @@ import {
 } from "./domain/pathCalculator";
 import {
     normalizeSectionLabels,
-    formatLabelWithAlias,
     formatPlaybackLabel
 } from "./domain/waypointLabels";
 import {
@@ -575,7 +566,7 @@ export default function WROPlaybackPlanner() {
                 };
             })
         );
-    }, [selectedNode]);
+    }, [selectedNode, setSections]);
 
     const selectedWaypointPauseOnArrival = (() => {
         if (!selectedNode) return false;
@@ -866,24 +857,7 @@ export default function WROPlaybackPlanner() {
 
             return filtered;
         });
-    }, [selectedSectionId, isRunning, stopPlayback]);
-
-    /**
-     * Delete all waypoints from a section (without deleting the section itself).
-     */
-    const handleClearSection = useCallback((sectionId) => {
-        if (isRunning) {
-            stopPlayback();
-        }
-
-        setSections(prevSections =>
-            prevSections.map(s =>
-                s.id === sectionId
-                    ? { ...s, points: [], actions: [] }
-                    : s
-            )
-        );
-    }, [isRunning, stopPlayback]);
+    }, [selectedSectionId, isRunning, stopPlayback, setSections]);
 
     const updateSectionActions = useCallback((sectionId, newActions) => {
         // Stop playback when actions are modified
@@ -941,7 +915,7 @@ export default function WROPlaybackPlanner() {
 
             return pxToMmSections(result, cw, ch);
         });
-    }, [initialPosePx, unitToPx, isRunning, stopPlayback, canvasBaseSize.width, canvasBaseSize.height]);
+    }, [initialPosePx, unitToPx, isRunning, stopPlayback, canvasBaseSize.width, canvasBaseSize.height, setSections]);
 
     const removeLastPointFromCurrentSection = useCallback(() => {
         if (!currentSection || currentSection.points.length === 0) return;
@@ -963,7 +937,7 @@ export default function WROPlaybackPlanner() {
             const result = recalcSectionsFromPointsStable({ sections: modifiedPx, initialPose: initialPosePx, unitToPx, pxToUnit });
             return pxToMmSections(result, cw, ch);
         });
-    }, [currentSection, initialPosePx, pxToUnit, unitToPx, isRunning, stopPlayback, canvasBaseSize.width, canvasBaseSize.height]);
+    }, [currentSection, initialPosePx, pxToUnit, unitToPx, isRunning, stopPlayback, canvasBaseSize.width, canvasBaseSize.height, setSections]);
 
     /** Convert sections (mm) to px, run recalc, return result in mm. Used by CanvasBoard when adding/dragging points. Optional initialPosePxOverride (e.g. when dragging start pose). */
     const recalcSectionsAndConvertToMm = useCallback((modifiedMm, initialPosePxOverride) => {
@@ -1157,7 +1131,7 @@ export default function WROPlaybackPlanner() {
             // No waypoint selected - toggle global reverseDrawing for new points
             setReverseDrawing(prev => !prev);
         }
-    }, [selectedNode, isRunning, stopPlayback, initialPosePx, unitToPx, pxToUnit, canvasBaseSize.width, canvasBaseSize.height]);
+    }, [selectedNode, isRunning, stopPlayback, initialPosePx, unitToPx, pxToUnit, canvasBaseSize.width, canvasBaseSize.height, setSections]);
 
     const handleBgUpload = (e) => {
         const file = e.target.files[0];
@@ -1359,10 +1333,6 @@ export default function WROPlaybackPlanner() {
         setSelectedObstacleId(id);
         if (id) {
             setSelectedNode(null);
-            if (setSelectedSectionId && sections.length > 0) {
-                // Optional: Keep section selected or deselect? 
-                // Usually nice to deselect section logic if editing obstacle
-            }
         }
     }, [setSelectedNode]);
 
