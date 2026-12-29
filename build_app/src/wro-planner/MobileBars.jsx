@@ -22,7 +22,7 @@ const Tile = ({ label, icon, active, ...props }) => (
 
 export const MobileHeader = ({ onBack, planName, saveState, onOpenPlans, storageUnavailable, canUndo, canRedo, onUndo, onRedo, onMore }) => (
     <div className="sl-m-header">
-        <IconButton label="Volver a Sidewit" onClick={onBack}>‹</IconButton>
+        <button type="button" className="sl-m-back" onClick={onBack} aria-label="Volver a Sidewit">‹ Sidewit</button>
         <img className="sl-logo" src={sidelabLogo} alt="SideLab" width="89" height="24" />
         {onOpenPlans && (
             <button type="button" className="sl-m-plan" onClick={onOpenPlans} aria-label={`Mis planificaciones: ${planName}${saveState === 'error' ? ' (sin guardar)' : ''}`}>
@@ -41,7 +41,7 @@ export const MobileHeader = ({ onBack, planName, saveState, onOpenPlans, storage
 
 export const MobileTools = ({ landscape, saveWarning, onBack, drawMode, setDrawMode, reverse, onToggleReverse, snap45, setSnap45 }) => (
     <div className="sl-m-tools" data-tour="trazar">
-        {landscape && <button type="button" className="sl-m-exit" onClick={onBack} aria-label="Volver a Sidewit">‹ Salir</button>}
+        {landscape && <button type="button" className="sl-m-exit" onClick={onBack} aria-label="Volver a Sidewit">‹ Sidewit</button>}
         {landscape && saveWarning && <span className="sl-m-plan--warn sl-m-warn" role="status">⚠ Sin guardar</span>}
         <Segmented
             label="Modo"

@@ -1743,7 +1743,7 @@ export default function WROPlaybackPlanner() {
             const leave = await showDialog({ title: '¿Volver a Sidewit?', message: 'La ruta no está guardada. Guárdala en Archivo si la quieres conservar.', confirmLabel: 'Salir', cancelLabel: 'Seguir aquí' });
             if (!leave) return;
         }
-        window.location.assign('/sidelab');
+        window.location.assign('/');
     };
 
     // Celular: vertical y acostado tienen su propia disposición (MobileBars.jsx)

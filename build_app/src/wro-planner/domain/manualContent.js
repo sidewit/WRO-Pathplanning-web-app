@@ -74,7 +74,7 @@ export const MANUAL = [
                 id: 'celular', title: 'En el celular', intro: 'Las mismas funciones, ordenadas para una pantalla chica.',
                 items: [
                     ['⋯ Más', 'Referencia, velocidad, regla, archivo, opciones y ayuda.'],
-                    ['Acostado', 'El tapete se ve más grande. Pasos abre los movimientos y Salir vuelve a Sidewit.'],
+                    ['Acostado', 'El tapete se ve más grande. Pasos abre los movimientos y ‹ Sidewit vuelve a la web.'],
                 ],
             },
         ],

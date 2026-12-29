@@ -169,8 +169,12 @@ test('enlace de GitHub', async ({ page }) => {
 test('volver a Sidewit', async ({ page }) => {
     await conRuta(page);
     await abrirMovimientos(page);
-    await boton(page, esCelular() ? 'Volver a Sidewit' : '‹ Sidewit').click();
-    await expect(page).toHaveURL(/\/sidelab$/);
+    const volver = boton(page, esCelular() ? 'Volver a Sidewit' : '‹ Sidewit');
+    await expect(volver).toHaveText('‹ Sidewit');
+    // La prueba ya empieza en «/»: se espera la navegación, no solo la dirección.
+    const salida = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === '/');
+    await volver.click();
+    await salida;
 });
 
 test('nombre, título y logo', async ({ page }) => {
