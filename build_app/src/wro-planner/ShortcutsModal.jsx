@@ -70,7 +70,7 @@ const ShortcutsModal = ({ isOpen, onClose }) => {
             <div className="shortcuts-modal__backdrop" onClick={onClose} />
 
             {/* Modal */}
-            <div className="shortcuts-modal">
+            <div className="shortcuts-modal" role="dialog" aria-modal="true">
                 <div className="shortcuts-modal__header">
                     <h2 className="shortcuts-modal__title">
                         <span className="shortcuts-modal__icon">⌨️</span>

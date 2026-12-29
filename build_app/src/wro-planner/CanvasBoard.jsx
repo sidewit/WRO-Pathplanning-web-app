@@ -1,4 +1,5 @@
 import { drawMovePreview } from "./drawMovePreview";
+import { isModalOpen } from "./domain/modal";
 import { isDrag, isInsideRect } from "./domain/drawGesture";
 import { wheelZoom, movePan, gridDrawAlpha } from "./domain/viewport";
 import React, { useRef, useEffect, useCallback, useState, useMemo } from "react";
@@ -30,6 +31,7 @@ const CanvasBoard = ({
     setSections,
     pxToMmPointForCanvas,
     recalcSectionsAndConvertToMm,
+    blocksRouteChange = () => false,
     selectedSectionId,
     setSelectedSectionId,
     initialPose,
@@ -126,6 +128,7 @@ const CanvasBoard = ({
     const [obstacleMode, setObstacleMode] = useState('none');
     const [activeObstacleId, setActiveObstacleId] = useState(null);
     const obstacleStartRef = useRef({ x: 0, y: 0, obsX: 0, obsY: 0, obsW: 0, obsH: 0 });
+    const objectDragRef = useRef(false); // arrastrando un obstáculo o una marca
 
     // Mission interaction state
     const [missionMode, setMissionMode] = useState('none');
@@ -141,6 +144,8 @@ const CanvasBoard = ({
         if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) {
             return;
         }
+        // Ctrl/Cmd/Alt son del navegador; con una ventana abierta las teclas son de ella.
+        if (e.ctrlKey || e.metaKey || e.altKey || isModalOpen()) return;
 
         // Tab: Toggle draw/edit mode
         if (e.key === 'Tab' && !e.repeat) {
@@ -197,8 +202,8 @@ const CanvasBoard = ({
             return;
         }
 
-        // + / -: Zoom, con los mismos pasos que los botones (Ctrl/Cmd queda para el navegador)
-        if (['+', '=', '-'].includes(e.key) && !e.ctrlKey && !e.metaKey) {
+        // + / -: Zoom, con los mismos pasos que los botones
+        if (['+', '=', '-'].includes(e.key)) {
             e.preventDefault();
             const step = e.key === '-' ? -ZOOM_LIMITS.step : ZOOM_LIMITS.step;
             setZoom(z => Math.min(ZOOM_LIMITS.max, Math.max(ZOOM_LIMITS.min, z + step)));
@@ -1282,6 +1287,9 @@ const CanvasBoard = ({
                 if (obs) {
                     const handle = hitTestObstacleHandle(obs, p.x, p.y);
                     if (handle) {
+                        document.activeElement?.blur?.(); // si no, el blur de un campo cerraría este paso de deshacer
+                        objectDragRef.current = true;
+                        beginTransaction('drag-object');
                         setObstacleMode(`resize_${handle}`);
                         setActiveObstacleId(obs.id);
                         obstacleStartRef.current = {
@@ -1305,6 +1313,9 @@ const CanvasBoard = ({
                     // Deselect mission
                     if (onSelectMission) onSelectMission(null);
 
+                    document.activeElement?.blur?.(); // si no, el blur de un campo cerraría este paso de deshacer
+                    objectDragRef.current = true;
+                    beginTransaction('drag-object');
                     setObstacleMode('drag');
                     setActiveObstacleId(obs.id);
                     obstacleStartRef.current = { x: p.x, y: p.y, obsX: obs.x, obsY: obs.y };
@@ -1320,6 +1331,9 @@ const CanvasBoard = ({
                     const inside = Math.hypot(p.x - mission.x, p.y - mission.y) <= mission.size / 2;
                     const handle = inside ? null : hitTestMissionHandle(mission, p.x, p.y);
                     if (handle) {
+                        document.activeElement?.blur?.(); // si no, el blur de un campo cerraría este paso de deshacer
+                        objectDragRef.current = true;
+                        beginTransaction('drag-object');
                         setMissionMode(`resize_${handle}`);
                         setActiveMissionId(mission.id);
                         missionStartRef.current = {
@@ -1341,6 +1355,9 @@ const CanvasBoard = ({
                     if (setSelectedNode) setSelectedNode(null);
                     if (onSelectObstacle) onSelectObstacle(null);
 
+                    document.activeElement?.blur?.(); // si no, el blur de un campo cerraría este paso de deshacer
+                    objectDragRef.current = true;
+                    beginTransaction('drag-object');
                     setMissionMode('drag');
                     setActiveMissionId(mission.id);
                     missionStartRef.current = { x: p.x, y: p.y, mX: mission.x, mY: mission.y };
@@ -1619,7 +1636,8 @@ const CanvasBoard = ({
                     );
                     return { ...s, points: newPoints };
                 });
-                return recalcSectionsAndConvertToMm(modified);
+                const next = recalcSectionsAndConvertToMm(modified);
+                return blocksRouteChange(prev, next) ? prev : next;
             });
             return;
         }
@@ -1740,7 +1758,9 @@ const CanvasBoard = ({
         setGhost(prev => (prev.active ? { ...prev, active: false } : prev));
 
         // Commit any open continuous-edit transaction as one undo step
-        if (wasErasing || wasDraggingStart || wasDraggingWaypoint) {
+        const wasDraggingObject = objectDragRef.current;
+        objectDragRef.current = false;
+        if (wasErasing || wasDraggingStart || wasDraggingWaypoint || wasDraggingObject) {
             commitTransaction();
         }
 

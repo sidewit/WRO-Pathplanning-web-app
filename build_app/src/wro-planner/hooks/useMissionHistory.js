@@ -26,6 +26,8 @@ export function useMissionHistory(initial) {
     createHistoryState({
       sections: initial.sections,
       initialPose: initial.initialPose,
+      obstacles: [],
+      missions: [],
     })
   );
 
@@ -35,6 +37,7 @@ export function useMissionHistory(initial) {
 
   const sections = history.present.sections;
   const initialPose = history.present.initialPose;
+  const { obstacles, missions } = history.present;
   const canUndo = canUndoState(history);
   const canRedo = canRedoState(history);
 
@@ -59,6 +62,8 @@ export function useMissionHistory(initial) {
       const next = {
         sections: nextRaw.sections ?? current.sections,
         initialPose: nextRaw.initialPose ?? current.initialPose,
+        obstacles: nextRaw.obstacles ?? current.obstacles,
+        missions: nextRaw.missions ?? current.missions,
       };
 
       // Mid-transaction or explicit no-record: just replace present
@@ -91,6 +96,20 @@ export function useMissionHistory(initial) {
     }, opts);
   }, [applyUpdate]);
 
+  const setObstacles = useCallback((updater) => {
+    applyUpdate((prev) => ({
+      ...prev,
+      obstacles: typeof updater === 'function' ? updater(prev.obstacles) : updater,
+    }));
+  }, [applyUpdate]);
+
+  const setMissions = useCallback((updater) => {
+    applyUpdate((prev) => ({
+      ...prev,
+      missions: typeof updater === 'function' ? updater(prev.missions) : updater,
+    }));
+  }, [applyUpdate]);
+
   const beginTransaction = useCallback((key = 'default') => {
     setHistory((prev) => beginTxnState(prev, key));
   }, []);
@@ -121,13 +140,18 @@ export function useMissionHistory(initial) {
 
   /** Replace mission state and clear history (import / unit change). */
   const replaceMissionState = useCallback((nextPresent) => {
-    setHistory(() => replaceHistory(nextPresent));
+    // Lo que no venga (p. ej. obstáculos al cargar una ruta) se conserva.
+    setHistory((prev) => replaceHistory({ ...prev.present, ...nextPresent }));
   }, []);
 
   return useMemo(
     () => ({
       sections,
       initialPose,
+      obstacles,
+      missions,
+      setObstacles,
+      setMissions,
       setSections,
       setInitialPose,
       applyUpdate,
@@ -146,6 +170,10 @@ export function useMissionHistory(initial) {
     [
       sections,
       initialPose,
+      obstacles,
+      missions,
+      setObstacles,
+      setMissions,
       setSections,
       setInitialPose,
       applyUpdate,

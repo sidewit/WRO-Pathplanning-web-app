@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { IconTarget } from "./icons";
 import { FIELD_PRESETS, DEG2RAD, RAD2DEG } from "./domain/constants";
 import { saveRobotConfig } from "./domain/robotConfigStorage";
+import SizeField from "./SizeField";
 
 const noop = () => {};
 
@@ -324,33 +325,12 @@ const OptionsPanel = ({
                         </header>
                         <div className="option-card">
                             <div className="option-card__grid option-card__grid--two">
-                                <label className="option-field">
-                                    <span className="option-field__label">Ancho ({unit})</span>
-                                    <input
-                                        type="number"
-                                        className="option-field__control"
-                                        value={robot.width}
-                                        onChange={e => setRobot(r => ({ ...r, width: Number(e.target.value) || 0 }))}
-                                    />
-                                </label>
-                                <label className="option-field">
-                                    <span className="option-field__label">Largo ({unit})</span>
-                                    <input
-                                        type="number"
-                                        className="option-field__control"
-                                        value={robot.length}
-                                        onChange={e => setRobot(r => ({ ...r, length: Number(e.target.value) || 0 }))}
-                                    />
-                                </label>
-                                <label className="option-field">
-                                    <span className="option-field__label">Distancia frontal a ruedas ({unit})</span>
-                                    <input
-                                        type="number"
-                                        className="option-field__control"
-                                        value={robot.wheelOffset ?? 0}
-                                        onChange={e => setRobot(r => ({ ...r, wheelOffset: Number(e.target.value) || 0 }))}
-                                    />
-                                </label>
+                                <SizeField label={`Ancho (${unit})`} value={robot.width}
+                                    onChange={width => setRobot(r => ({ ...r, width }))} />
+                                <SizeField label={`Largo (${unit})`} value={robot.length}
+                                    onChange={length => setRobot(r => ({ ...r, length }))} />
+                                <SizeField label={`Distancia frontal a ruedas (${unit})`} value={robot.wheelOffset ?? 0} allowZero
+                                    onChange={wheelOffset => setRobot(r => ({ ...r, wheelOffset }))} />
                                 <label className="option-field">
                                     <span className="option-field__label">Color</span>
                                     <input

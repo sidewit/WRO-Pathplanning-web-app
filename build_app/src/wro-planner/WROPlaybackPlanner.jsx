@@ -96,6 +96,8 @@ import {
     hasValidSections
 } from "./domain/planModel";
 import { SECTION_COLORS, nextSectionColor } from "./domain/sectionColors";
+import { sectionRun, addsCollision, completeSections, nextNumberedName } from "./domain/routeGuards";
+import { isModalOpen } from "./domain/modal";
 
 // Panel de Instrucciones: oculto en UI por ahora (código conservado para reactivar).
 const SHOW_INSTRUCTIONS_PANEL = false;
@@ -186,6 +188,10 @@ export default function WROPlaybackPlanner() {
     const {
         sections,
         initialPose,
+        obstacles,
+        missions,
+        setObstacles,
+        setMissions,
         setSections,
         setInitialPose,
         applyUpdate,
@@ -281,7 +287,6 @@ export default function WROPlaybackPlanner() {
     // =========================================================================
     // OBSTACLE STATE
     // =========================================================================
-    const [obstacles, setObstacles] = useState([]);
     const [selectedObstacleId, setSelectedObstacleId] = useState(null);
     const [collisionPaddingCm, setCollisionPaddingCm] = useState(1.5);
     const unitsPerCm = unit === 'mm' ? 10 : 1;
@@ -293,7 +298,6 @@ export default function WROPlaybackPlanner() {
     // MISSION MARKERS STATE
     // Missions are visual markers indicating target locations (no collision)
     // =========================================================================
-    const [missions, setMissions] = useState([]);
     const [selectedMissionId, setSelectedMissionId] = useState(null);
 
     // =========================================================================
@@ -702,12 +706,12 @@ export default function WROPlaybackPlanner() {
             return;
         }
 
-        // Calculate start pose for this section
-        const startPose = computePoseUpToSection(sectionsPx, initialPosePx, currentSection.id, unitToPx);
+        // La salida sale de la misma ruta que se dibuja (las secciones ocultas no cuentan)
+        const run = sectionRun(latestRouteData.waypoints, latestRouteData.poses, currentSection.id);
 
         console.log('[WROPlaybackPlanner] Starting section with', sectionActions.length, 'actions');
-        startPlayback(sectionActions, startPose);
-    }, [stopPlayback, startPlayback, currentSection, sectionsPx, initialPosePx, unitToPx]);
+        startPlayback(sectionActions, run.startPose);
+    }, [stopPlayback, startPlayback, currentSection]);
 
     /**
      * Start current section reverse playback.
@@ -743,13 +747,11 @@ export default function WROPlaybackPlanner() {
             }
         }
 
-        // Calculate end pose of section to start reverse from there
-        const startPose = computePoseUpToSection(sectionsPx, initialPosePx, currentSection.id, unitToPx);
-        const endPose = getPoseAfterActions(startPose, currentSection.actions, unitToPx);
+        const run = sectionRun(latestRouteData.waypoints, latestRouteData.poses, currentSection.id);
 
         console.log('[WROPlaybackPlanner] Starting section reverse with', reversedActions.length, 'actions');
-        startPlayback(reversedActions, endPose);
-    }, [stopPlayback, startPlayback, currentSection, sectionsPx, initialPosePx, unitToPx]);
+        startPlayback(reversedActions, run.endPose);
+    }, [stopPlayback, startPlayback, currentSection]);
 
     // =========================================================================
     // EFFECTS
@@ -826,6 +828,17 @@ export default function WROPlaybackPlanner() {
         };
     }, []);
 
+    // El origen de la cuadrícula está en píxeles del tapete: crece y encoge con él.
+    const gridWidthRef = useRef(0);
+    useEffect(() => {
+        const width = canvasBaseSize.width;
+        const previous = gridWidthRef.current;
+        gridWidthRef.current = width;
+        if (!previous || !width || previous === width) return;
+        const scale = (value) => Number((value * width / previous).toFixed(2));
+        setGrid(g => (g.offsetX || g.offsetY ? { ...g, offsetX: scale(g.offsetX), offsetY: scale(g.offsetY) } : g));
+    }, [canvasBaseSize.width]);
+
     // =========================================================================
     // HANDLERS - Section Management
     // =========================================================================
@@ -859,6 +872,21 @@ export default function WROPlaybackPlanner() {
         });
     }, [selectedSectionId, isRunning, stopPlayback, setSections]);
 
+    /** Con «Prevenir colisiones», un cambio no puede meter la ruta en un obstáculo. Secciones en mm. */
+    const blocksRouteChange = useCallback((before, after) => {
+        if (!preventCollisions || !obstaclesPx.length) return false;
+        const cw = canvasBaseSize.width || 1;
+        const ch = canvasBaseSize.height || 1;
+        return addsCollision(
+            mmToPxSections(before, cw, ch),
+            mmToPxSections(after, cw, ch),
+            initialPosePx,
+            obstaclesPx,
+            { width: unitToPx(robot.width), length: unitToPx(robot.length) },
+            unitToPx(collisionPadding)
+        );
+    }, [preventCollisions, obstaclesPx, canvasBaseSize.width, canvasBaseSize.height, initialPosePx, unitToPx, robot.width, robot.length, collisionPadding]);
+
     const updateSectionActions = useCallback((sectionId, newActions) => {
         // Stop playback when actions are modified
         if (isRunning) {
@@ -868,7 +896,7 @@ export default function WROPlaybackPlanner() {
         const cw = canvasBaseSize.width || 1;
         const ch = canvasBaseSize.height || 1;
 
-        setSections(prev => {
+        const build = (prev) => {
             const prevPx = mmToPxSections(prev, cw, ch);
             const modified = prevPx.map(s => {
                 if (s.id !== sectionId) return s;
@@ -914,8 +942,20 @@ export default function WROPlaybackPlanner() {
             }
 
             return pxToMmSections(result, cw, ch);
-        });
-    }, [initialPosePx, unitToPx, isRunning, stopPlayback, canvasBaseSize.width, canvasBaseSize.height, setSections]);
+        };
+
+        // Solo al cambiar un valor; borrar u ordenar movimientos sigue libre.
+        const section = sections.find(s => s.id === sectionId);
+        const oneValue = section?.actions.length === newActions.length
+            && newActions.filter((a, i) => a !== section.actions[i]).length <= 1;
+        if (oneValue && blocksRouteChange(sections, build(sections))) {
+            showDialog({ title: 'Ese cambio choca con un obstáculo', message: 'Se dejó como estaba. Puedes apagar «Prevenir colisiones» en Opciones.' });
+            return false;
+        }
+
+        setSections(build);
+        return true;
+    }, [initialPosePx, unitToPx, isRunning, stopPlayback, canvasBaseSize.width, canvasBaseSize.height, setSections, sections, blocksRouteChange]);
 
     const removeLastPointFromCurrentSection = useCallback(() => {
         if (!currentSection || currentSection.points.length === 0) return;
@@ -1009,12 +1049,16 @@ export default function WROPlaybackPlanner() {
     const handleUndo = useCallback(() => {
         if (!canUndo) return;
         resetPlayback();
+        setSelectedObstacleId(null);
+        setSelectedMissionId(null);
         undoHistory();
     }, [canUndo, resetPlayback, undoHistory]);
 
     const handleRedo = useCallback(() => {
         if (!canRedo) return;
         resetPlayback();
+        setSelectedObstacleId(null);
+        setSelectedMissionId(null);
         redoHistory();
     }, [canRedo, resetPlayback, redoHistory]);
 
@@ -1022,7 +1066,7 @@ export default function WROPlaybackPlanner() {
     useEffect(() => {
         const onKeyDown = (e) => {
             if (!(e.ctrlKey || e.metaKey)) return;
-            if (isEditableKeyboardTarget(e.target)) return;
+            if (isEditableKeyboardTarget(e.target) || isModalOpen()) return;
             const key = e.key.toLowerCase();
             if (key === 'z' && !e.shiftKey) {
                 e.preventDefault();
@@ -1047,7 +1091,7 @@ export default function WROPlaybackPlanner() {
         const newId = uid('sec');
         setSections(prev => [...prev, {
             id: newId,
-            name: `Sección ${prev.length + 1}`,
+            name: nextNumberedName('Sección ', prev.map(s => s.name)),
             points: [],
             actions: [],
             color: nextSectionColor(prev),
@@ -1238,7 +1282,7 @@ export default function WROPlaybackPlanner() {
                         importedSections = pxToMmSections(data.sections, cw, ch);
                     }
                     // Normalize labels (v1.0.4): ensure all points have id, label, displayName
-                    nextSections = normalizeSectionLabels(importedSections);
+                    nextSections = normalizeSectionLabels(completeSections(importedSections, nextPose, data.unit || unit));
                 }
 
                 // Replace mission state and clear undo/redo (avoid incompatible snapshots)
@@ -1289,7 +1333,7 @@ export default function WROPlaybackPlanner() {
     const handleAddObstacle = useCallback(() => {
         const cw = canvasBaseSize.width || 800;
         const ch = canvasBaseSize.height || 387;
-        const sizePx = unitToPx(20); // 20cm default size
+        const sizePx = unitToPx(20 * unitsPerCm); // 20cm default size
         const pos = pxToMmPoint(cw / 2, ch / 2, cw, ch);
         const wMm = sizePx * MAT_MM.w / cw;
         const hMm = sizePx * MAT_MM.h / ch;
@@ -1304,7 +1348,7 @@ export default function WROPlaybackPlanner() {
         };
         setObstacles(prev => [...prev, newObstacle]);
         setSelectedObstacleId(newObstacle.id);
-    }, [canvasBaseSize, unitToPx]);
+    }, [canvasBaseSize, unitToPx, unitsPerCm, setObstacles]);
 
     const handleUpdateObstacle = useCallback((id, newProps) => {
         const cw = canvasBaseSize.width || 800;
@@ -1321,13 +1365,13 @@ export default function WROPlaybackPlanner() {
             if (newProps.h !== undefined) updates.h = newProps.h * MAT_MM.h / ch;
             return { ...obs, ...updates };
         }));
-    }, [canvasBaseSize.width, canvasBaseSize.height]);
+    }, [canvasBaseSize.width, canvasBaseSize.height, setObstacles]);
 
     const handleDeleteObstacle = useCallback(() => {
         if (!selectedObstacleId) return;
         setObstacles(prev => prev.filter(obs => obs.id !== selectedObstacleId));
         setSelectedObstacleId(null);
-    }, [selectedObstacleId]);
+    }, [selectedObstacleId, setObstacles]);
 
     const handleSelectObstacle = useCallback((id) => {
         setSelectedObstacleId(id);
@@ -1387,7 +1431,7 @@ export default function WROPlaybackPlanner() {
 
         // Reset input
         e.target.value = null;
-    }, [isRunning, stopPlayback]);
+    }, [isRunning, stopPlayback, setObstacles]);
 
     // =========================================================================
     // HANDLERS - Missions
@@ -1396,7 +1440,7 @@ export default function WROPlaybackPlanner() {
     const handleAddMission = useCallback(() => {
         const cw = canvasBaseSize.width || 800;
         const ch = canvasBaseSize.height || 387;
-        const sizePx = unitToPx(4); // 4cm default size
+        const sizePx = unitToPx(4 * unitsPerCm); // 4cm default size
         const pos = pxToMmPoint(cw / 2, ch / 2, cw, ch);
         const sizeMm = sizePx * MAT_MM.w / cw;
         const colors = ['#22c55e', '#3b82f6', '#a855f7', '#ec4899', '#f59e0b', '#14b8a6'];
@@ -1408,7 +1452,7 @@ export default function WROPlaybackPlanner() {
             size: sizeMm,
             color: colors[colorIndex],
             shape: 'circle',
-            label: `M${missions.length + 1}`,
+            label: nextNumberedName('M', missions.map(m => m.label)),
             rotation: 0,
             opacity: 0.7
         };
@@ -1416,7 +1460,7 @@ export default function WROPlaybackPlanner() {
         setSelectedMissionId(newMission.id);
         // Deselect obstacle when adding mission
         setSelectedObstacleId(null);
-    }, [canvasBaseSize, unitToPx, missions.length]);
+    }, [canvasBaseSize, unitToPx, unitsPerCm, missions, setMissions]);
 
     const handleUpdateMission = useCallback((id, newProps) => {
         const cw = canvasBaseSize.width || 800;
@@ -1432,13 +1476,13 @@ export default function WROPlaybackPlanner() {
             if (newProps.size !== undefined) updates.size = newProps.size * MAT_MM.w / cw;
             return { ...m, ...updates };
         }));
-    }, [canvasBaseSize.width, canvasBaseSize.height]);
+    }, [canvasBaseSize.width, canvasBaseSize.height, setMissions]);
 
     const handleDeleteMission = useCallback(() => {
         if (!selectedMissionId) return;
         setMissions(prev => prev.filter(m => m.id !== selectedMissionId));
         setSelectedMissionId(null);
-    }, [selectedMissionId]);
+    }, [selectedMissionId, setMissions]);
 
     const handleSelectMission = useCallback((id) => {
         setSelectedMissionId(id);
@@ -1519,7 +1563,7 @@ export default function WROPlaybackPlanner() {
         };
         reader.readAsText(file);
         e.target.value = null;
-    }, []);
+    }, [setMissions]);
 
     const selectedPoint = selectedNode
         ? sections.find(sec => sec.id === selectedNode.sectionId)?.points[selectedNode.index]
@@ -1537,18 +1581,18 @@ export default function WROPlaybackPlanner() {
     /** Reemplaza lo que hay en pantalla por el contenido de una planificación. */
     const applyPlanContent = (next) => {
         resetPlayback();
-        const nextSections = next.sections?.length ? next.sections : emptySections();
+        const nextSections = next.sections?.length
+            ? completeSections(next.sections, next.initialPose, next.unit)
+            : emptySections();
         setFieldKey(next.fieldKey);
         setGrid(next.grid);
         setRobot(next.robot);
         setUnit(next.unit);
         setBgOpacity(next.bgOpacity);
-        setObstacles(next.obstacles);
-        setMissions(next.missions);
         setCustomBg(next.bgImage);
         if (next.fieldKey === 'custom') setBgImage(null);
         setPlanBg(next.fieldKey === 'custom' && next.bgImage ? { src: next.bgImage } : null);
-        replaceMissionState({ sections: nextSections, initialPose: next.initialPose });
+        replaceMissionState({ sections: nextSections, initialPose: next.initialPose, obstacles: next.obstacles, missions: next.missions });
         setSelectedSectionId(nextSections[0].id);
         setExpandedSections([nextSections[0].id]);
         setSelectedNode(null);
@@ -1887,6 +1931,7 @@ export default function WROPlaybackPlanner() {
                             cancelTransaction={cancelTransaction}
                             pxToMmPointForCanvas={pxToMmPointForCanvas}
                             recalcSectionsAndConvertToMm={recalcSectionsAndConvertToMm}
+                            blocksRouteChange={blocksRouteChange}
                             selectedSectionId={selectedSectionId}
                             setSelectedSectionId={setSelectedSectionId}
                             initialPose={initialPosePx}

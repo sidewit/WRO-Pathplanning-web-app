@@ -174,7 +174,7 @@ const SectionsPanel = ({ sections, setSections, selectedSectionId, setSelectedSe
                                             const replace = (value) => {
                                                 const newActions = [...s.actions];
                                                 newActions[i] = { ...a, [info.key]: value };
-                                                updateSectionActions(s.id, newActions);
+                                                return updateSectionActions(s.id, newActions);
                                             };
                                             const canFlip = a.type === 'rotate' ? Math.abs(a.angle) >= TURN_EPS_DEG : a.distance !== 0;
                                             const longTurn = a.type === 'rotate' && Math.abs(a.angle) > 180;
@@ -228,16 +228,17 @@ const SectionsPanel = ({ sections, setSections, selectedSectionId, setSelectedSe
                                                             if (val !== shown) {
                                                                 let finalVal = (info.value < 0 ? -val : val) || 0;
                                                                 if (a.type === 'rotate') finalVal %= 360;
-                                                                replace(finalVal);
+                                                                const accepted = replace(finalVal);
                                                                 select();
-                                                                e.target.value = Math.abs(finalVal);
+                                                                e.target.value = accepted ? Math.abs(finalVal) : shown;
                                                             } else {
                                                                 e.target.value = shown;
                                                             }
                                                             commitTransaction();
                                                         }}
                                                         onKeyDown={(e) => {
-                                                            if (e.key === 'Enter') e.target.blur();
+                                                            // preventDefault: si sale un aviso, este Enter no debe cerrarlo.
+                                                            if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
                                                         }}
                                                     />
                                                     <span className="action-item__unit">{info.unit}</span>
